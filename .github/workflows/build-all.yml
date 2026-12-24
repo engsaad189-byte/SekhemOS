@@ -36,6 +36,8 @@ jobs:
       - name: Verify shell scripts
         run: bash -n scripts/pull_tools.sh scripts/build_linux.sh scripts/build_apk.sh
       - name: Run test suite
+        env:
+          PYTHONPATH: .
         run: pytest -q
 
   build-windows:
