@@ -1,135 +1,61 @@
-# SekhemOS
+<div align="center">
+  <img src="assets/sekhemos-logo.svg" alt="SekhemOS gold Egyptian-inspired AI emblem" width="420">
+  <h1>SekhemOS</h1>
+  <p><strong>Your AI-powered enterprise assistant, ready on your phone.</strong></p>
+  <p>Created by <strong>Eng. Saad Refaat</strong></p>
+</div>
 
-**Creator: Eng. Saad Refaat (م. سعد رفعت)**
+SekhemOS is an Android AI assistant with two ways to work:
 
-## وصف الأداة
+- **Direct Mobile:** Use Groq, Gemini, or OpenRouter from your phone. No laptop or local server required. Create plans, outreach drafts, and downloadable reports.
+- **Gateway:** Optionally connect a SekhemOS Gateway for live web research, approvals, and the full agent and tool stack.
 
-**SekhemOS** منصة تشغيل ومساعدة ذكية للشركات، تجمع بين تطبيق Android مستقل يعمل مباشرةً مع مزوّدي الذكاء الاصطناعي، وبوابة اختيارية على الكمبيوتر للوصول إلى البحث المباشر وسير عمل الوكلاء والأدوات. تساعدك على تخطيط المهام، إعداد مسودات التواصل والتقارير، ومراجعة الموافقات، مع ضوابط لحماية البيانات وعزل العمليات. الوضع المباشر لا يحتاج كمبيوتر أو خادمًا محليًا، ولا يدّعي التحقق من معلومات أو عروض حية؛ استخدم البوابة الاختيارية عند الحاجة إلى البحث عبر الويب أو قدرات النظام الكاملة.
+Direct Mobile creates AI-generated drafts; it does not browse the web or verify live listings.
 
-## Tool Description
+## Install on Android
 
-**SekhemOS** is an AI-powered enterprise assistant platform with a standalone Android app and an optional computer-hosted Gateway. The mobile app can connect directly to Groq, Google Gemini, or OpenRouter to brainstorm, plan missions, draft outreach, and create structured reports without a laptop or local server. Gateway Mode optionally adds live web research, approval workflows, and the broader agent and tool stack. Security controls include memory-only credentials by default, explicit opt-in for saving a provider key on the device, and a zero-trust Gateway architecture. Direct Mode generates AI drafts; it does not browse the web or verify live listings.
+1. [Download the SekhemOS APK](https://github.com/engsaad189-byte/SekhemOS/releases/download/v1.0.3/app-debug.apk).
+2. Open the downloaded APK and approve Android's install prompt. If asked, allow your browser or file manager to install apps.
+3. Open SekhemOS and tap **Quick Start (Direct API Key)**.
+4. Choose a provider, paste your API key, then tap **Use Direct Mode**.
+5. Enter a location and goal, then tap **Launch Mission**.
 
-## Fastest Start: Android APK
+Your key stays in memory unless you explicitly check **Save this API key on this device**. You can copy the report or download it as Markdown or CSV.
 
-Download the current standalone Android client:
+## Optional: Connect a Gateway
 
-**https://github.com/engsaad189-byte/SekhemOS/releases/download/v1.0.3/app-debug.apk**
+Tap the status pill in the top-right corner, choose **Gateway**, enter your Gateway URL, and tap **Connect Gateway**. If it is unavailable, the app falls back to Direct Mobile Mode.
 
-On Android:
+## Run the Gateway on a computer
 
-1. Install `app-debug.apk`.
-2. Open SekhemOS.
-3. Tap **Quick Start (Direct API Key)**.
-4. Choose Groq, Google Gemini, or OpenRouter.
-5. Paste the provider key.
-6. Leave **Save this API key on this device** unchecked for memory-only use, or enable it explicitly.
-7. Tap **Use Direct Mode**, enter a mission, and launch it.
-
-Direct Mobile Mode does not browse the web or claim to verify live listings. It creates planning drafts, lead-segment drafts, outreach drafts, structured summaries, and downloadable reports. Connect Gateway Mode only when live browser research and the full agent fleet are required.
-
-## Direct Provider Settings
-
-Direct API calls use HTTPS provider endpoints:
-
-| Provider | Key stored | Default behavior |
-|---|---|---|
-| Groq | In memory by default | Optional explicit device save |
-| Google Gemini | In memory by default | Optional explicit device save |
-| OpenRouter | In memory by default | Optional explicit device save |
-
-The provider key is never written to source code or the repository. An explicitly saved key uses browser device storage; otherwise it remains in memory for the app session.
-
-## Optional Laptop Gateway
-
-Gateway Mode is useful for live mission research, Chrome/browser tools, Docker services, 60-agent workflows, approvals, and the full desktop stack.
-
-1. Open the top-right status pill.
-2. Select **Gateway**.
-3. Enter the HTTPS or reachable LAN gateway URL.
-4. Optionally enter a verified memory-only JWT session token.
-5. Tap **Connect Gateway**.
-
-If the saved Gateway cannot be reached, SekhemOS stays usable and returns to Direct Mobile Mode.
-
-## Desktop and API
-
-```bash
-python launcher.py
-```
-
-The desktop gateway normally exposes:
-
-- Dashboard: `http://127.0.0.1:8000/dashboard`
-- Health: `http://127.0.0.1:8000/health`
-- Metrics: `http://127.0.0.1:8000/metrics`
-
-Environment variables can be defined in `.env`, but never commit real credentials.
-
-## Docker
-
-```bash
-docker compose up -d
-docker compose ps
-```
-
-The firewall is host-bound to `127.0.0.1:8000`; standalone services remain on the internal Docker network.
-
-## Build Windows
-
-```bat
-scripts\build_windows.bat
-```
-
-Output:
-
-```text
-dist\AgentSecurityFirewall.exe
-```
-
-## Build Linux
-
-```bash
-bash scripts/build_linux.sh
-```
-
-Output:
-
-```text
-dist/AgentSecurityFirewall
-```
-
-## Build Android
-
-```bash
-bash scripts/build_apk.sh
-```
-
-Output:
-
-```text
-mobile/android/app/build/outputs/apk/debug/app-debug.apk
-```
-
-## Tests
+Requires Python 3.11 or newer.
 
 ```bash
 python -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m pytest -q
-bash -n scripts/pull_tools.sh scripts/build_linux.sh scripts/build_apk.sh
+python -m pip install -r requirements.txt
+python launcher.py
 ```
 
-## Security Model
+The local dashboard opens at `http://127.0.0.1:8000/dashboard`. For mobile Gateway access, the phone and computer must be able to reach the Gateway address.
 
-- API keys are never hardcoded.
-- Direct API keys are memory-only unless device saving is explicitly selected.
-- JWT session tokens are memory-only.
-- The mobile client uses DOM text nodes and `createElement`; it does not use `innerHTML`.
-- The mobile client has no external CDN dependency.
-- Gateway URLs are validated and background probes fail over to Direct Mode.
-- Direct reports are clearly marked as AI drafts rather than live-verified research.
+## Security basics
 
-## Creator Attribution
+- Never put provider keys in source code or commit them to Git.
+- API keys are not saved on-device unless you opt in; Gateway session tokens remain memory-only.
+- Direct Mobile does not claim that generated content is verified research.
+- The mobile client has no external CDN and uses safe DOM text rendering.
 
-Created by **Eng. Saad Refaat** — **م. سعد رفعت**
+## Build from source
+
+```bash
+# Android APK (requires Node.js 20+ and Android SDK)
+bash scripts/build_apk.sh
+
+# Linux executable
+bash scripts/build_linux.sh
+
+# Run tests
+python -m pytest -q
+```
+
+Windows executable build: run `scripts\build_windows.bat` from Command Prompt.

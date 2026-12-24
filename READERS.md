@@ -1,25 +1,17 @@
-# SekhemOS Mobile Reader Guide
+# SekhemOS Quick Start
 
-**English**
+## Install
 
-1. Download `app-debug.apk` from the [v1.0.3 release](https://github.com/engsaad189-byte/SekhemOS/releases/tag/v1.0.3).
-2. Open the app and choose **Quick Start (Direct API Key)**.
-3. Select Groq, Gemini, or OpenRouter.
-4. Paste a key. The key remains in memory unless you explicitly enable the save checkbox.
-5. Launch a mission. The app produces structured drafts and a Copy/Markdown/CSV report.
+1. Download the [Android APK](https://github.com/engsaad189-byte/SekhemOS/releases/download/v1.0.3/app-debug.apk).
+2. Open it on your Android phone and approve the installation prompt.
+3. Launch SekhemOS and tap **Quick Start (Direct API Key)**.
+4. Choose Groq, Gemini, or OpenRouter and paste your API key.
+5. Tap **Use Direct Mode**, enter a location and goal, then launch your mission.
 
-Direct Mode does not need a laptop or `localhost`. Gateway Mode is optional.
+No computer or local server is needed. The key stays in memory unless you explicitly choose to save it on your device.
 
-**العربية**
+## What it does
 
-1. نزّل ملف `app-debug.apk` من [إصدار v1.0.3](https://github.com/engsaad189-byte/SekhemOS/releases/tag/v1.0.3).
-2. افتح التطبيق واختر **Quick Start (Direct API Key)**.
-3. اختر Groq أو Gemini أو OpenRouter.
-4. الصق مفتاح API؛ يبقى في الذاكرة ما لم تختَر حفظه على الجهاز صراحةً.
-5. شغّل المهمة لتظهر مسودات منظمة وتقرير يمكن نسخه أو تنزيله بصيغتي Markdown وCSV.
+Direct Mobile Mode helps brainstorm, plan, draft outreach, and create reports. It does not browse the web or verify live listings. Connect an optional SekhemOS Gateway for live research and the full agent stack.
 
-الوضع المباشر لا يحتاج جهازًا حاسوبًا أو عنوان `localhost`. بوابة الجهاز الاختياريّة اختيارية.
-
-## Creator
-
-**Eng. Saad Refaat** — **م. سعد رفعت**
+**Created by Eng. Saad Refaat**

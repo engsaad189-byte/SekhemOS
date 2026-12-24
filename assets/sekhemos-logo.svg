@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-labelledby="title description">
+  <title id="title">SekhemOS</title>
+  <desc id="description">Gold Egyptian-inspired wings, an ankh, and a circuit eye on an obsidian background.</desc>
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff0b0"/>
+      <stop offset=".38" stop-color="#f5d061"/>
+      <stop offset=".72" stop-color="#b88724"/>
+      <stop offset="1" stop-color="#ffe89a"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#d4af37" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#d4af37" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="640" rx="42" fill="#080a10"/>
+  <circle cx="320" cy="248" r="220" fill="url(#glow)"/>
+
+  <g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="8" d="M296 408C240 377 178 370 75 391c66-50 134-77 217-71M344 408c56-31 118-38 221-17-66-50-134-77-217-71"/>
+    <path stroke-width="5" d="M278 351c-64-32-127-42-190-31m209 55c-76-28-145-26-210-8m233-16c64-32 127-42 190-31m-209 55c76-28 145-26 210-8"/>
+    <path stroke-width="3" d="m105 354 59 20m-37-53 68 19m-55 54 74 9m-51-101 72 22m-44 97 70-2m-41-143 63 31m207 47-59 20m37-53-68 19m55 54-74 9m51-101-72 22m44 97-70-2m41-143-63 31"/>
+    <circle cx="320" cy="230" r="120" stroke-width="7"/>
+    <circle cx="320" cy="230" r="96" stroke-width="2" stroke-dasharray="3 11"/>
+    <path stroke-width="5" d="M320 45v51m0 268v52m-185-186h52m266 0h52"/>
+    <path stroke-width="4" d="m320 96-20 27v45l20 22 20-22v-45l-20-27Zm0 94v101m-58-75h28m60 0h28m-58 75v71"/>
+    <path stroke-width="4" d="M282 223h-36m150 0h-38m-76 25h-52m188 0h-52M320 290v34"/>
+    <path stroke-width="3" d="M246 223h-19v-28m167 28h19v-28M258 248h-34v22m158-22h34v22M320 324v19"/>
+    <path stroke-width="7" d="M320 345v94m-35-75h70m-35 75h-48m48 0h48"/>
+    <path stroke-width="4" d="M292 385c9-13 18-19 28-19s19 6 28 19c-9 13-18 19-28 19s-19-6-28-19Z"/>
+    <circle cx="320" cy="385" r="6" fill="#22d3ee" stroke="none"/>
+    <path stroke-width="4" d="M235 468c22-14 50-21 85-21s63 7 85 21l-18 30H253l-18-30Z"/>
+    <path stroke-width="3" d="M260 480h120m-104 9h88"/>
+    <path stroke-width="3" d="M145 260 111 238l-26 4m410 18 34-22 26 4"/>
+    <circle cx="84" cy="242" r="5" fill="#22d3ee" stroke="none"/>
+    <circle cx="556" cy="242" r="5" fill="#22d3ee" stroke="none"/>
+  </g>
+  <path d="M320 198 352 230l-32 32-32-32 32-32Z" fill="url(#gold)" opacity=".95"/>
+
+  <text x="320" y="557" fill="url(#gold)" font-family="Georgia,serif" font-size="46" font-weight="700" letter-spacing="7" text-anchor="middle">SEKHEMOS</text>
+  <text x="320" y="588" fill="#c6a84d" font-family="Arial,sans-serif" font-size="12" letter-spacing="4" text-anchor="middle">AUTONOMOUS AI ENTERPRISE OS</text>
+</svg>
