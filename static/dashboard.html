@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="en" dir="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>AI Firewall | Security Dashboard</title>
+  <style nonce="{{CSP_NONCE}}">
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0a0e14;
+      color: #e5edf7;
+      --panel: #111823;
+      --panel-raised: #172230;
+      --line: #263445;
+      --muted: #91a1b5;
+      --cyan: #66d9e8;
+      --green: #63d7a6;
+      --yellow: #f2c66d;
+      --red: #ff7b82;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: radial-gradient(ellipse at 12% 0%, #14233a 0, transparent 38%), #0a0e14; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .topbar { position: sticky; z-index: 5; top: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px clamp(14px, 3vw, 36px); border-bottom: 1px solid var(--line); background: #0b111beF; backdrop-filter: blur(14px); }
+    .brand { display: flex; align-items: center; gap: 11px; margin-right: auto; }
+    .brand-mark { display: grid; width: 35px; height: 35px; place-items: center; border: 1px solid #34708a; border-radius: 10px; color: var(--cyan); background: #102533; font-weight: 800; }
+    .brand h1 { margin: 0; font-size: 15px; letter-spacing: .03em; }
+    .brand small, .muted { color: var(--muted); }
+    .auth-box { display: flex; flex: 1 1 320px; justify-content: flex-end; gap: 8px; max-width: 580px; }
+    .auth-box input { flex: 1; min-width: 120px; }
+    input, select, textarea { width: 100%; padding: 10px 11px; border: 1px solid var(--line); border-radius: 8px; color: #e5edf7; background: #0d141e; }
+    input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid #4bbfd3; outline-offset: 2px; }
+    button { padding: 9px 12px; border: 1px solid #31465c; border-radius: 8px; color: #e7f2ff; background: #172536; }
+    button:hover { border-color: #4a8298; background: #1b3044; }
+    button.primary { border-color: #287c91; color: #07131b; background: var(--cyan); font-weight: 700; }
+    button.danger { border-color: #793a46; color: #ffd9dc; background: #421f29; }
+    button.ghost { background: transparent; }
+    .connection { flex-basis: 100%; min-height: 18px; color: var(--muted); font-size: 12px; text-align: right; }
+    main { width: min(1440px, 100%); margin: 0 auto; padding: 24px clamp(14px, 3vw, 36px) 48px; }
+    .tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 16px; }
+    .tab { flex: 0 0 auto; color: var(--muted); background: #0d141d; }
+    .tab[aria-selected="true"] { border-color: #39869a; color: #d7fbff; background: #123142; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 18px; }
+    h2 { margin: 0; font-size: clamp(20px, 3vw, 27px); }
+    h3 { margin: 0 0 12px; font-size: 15px; }
+    .subtitle { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .card, .surface { border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(145deg, #121b27, #0f151e); }
+    .card { min-height: 116px; padding: 17px; }
+    .card-label { color: var(--muted); font-size: 12px; }
+    .card-value { margin-top: 12px; font-size: 28px; font-weight: 750; letter-spacing: -.03em; }
+    .card-note { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .surface { margin-top: 15px; padding: 16px; }
+    .toolbar { display: grid; grid-template-columns: minmax(180px, 1.4fr) repeat(2, minmax(150px, 1fr)) auto; gap: 9px; margin-bottom: 13px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid #202d3b; vertical-align: top; }
+    th { color: #9fb0c5; background: #111b27; font-size: 11px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+    td { font-size: 13px; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .agent-name { font-weight: 650; }
+    .agent-id { margin-top: 4px; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 99px; color: #c1ccda; background: #141d28; font-size: 11px; white-space: nowrap; }
+    .pill::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
+    .on, .risk-low, .available { color: var(--green); }
+    .off, .risk-critical, .unavailable { color: var(--red); }
+    .risk-medium, .unknown { color: var(--yellow); }
+    .risk-high { color: #ffa77a; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .row-actions button { padding: 6px 9px; font-size: 11px; }
+    .status-line { min-height: 20px; color: var(--muted); font-size: 12px; }
+    .status-error { color: var(--red); }
+    .status-muted { color: var(--muted); }
+    .gateway-healthy { color: var(--green); }
+    .gateway-halted { color: var(--red); }
+    .check-small { width: auto; margin: 0; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .defense-list { display: grid; gap: 7px; }
+    .defense-item { display: flex; justify-content: space-between; gap: 12px; padding: 9px 10px; border: 1px solid #202d3b; border-radius: 8px; background: #0c131d; font-size: 12px; }
+    .defense-item span:first-child { overflow-wrap: anywhere; }
+    .department-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .department-card { padding: 13px; border: 1px solid #263445; border-radius: 9px; background: #0c131d; }
+    .department-card h4 { margin: 0 0 8px; font-size: 13px; }
+    .department-meta { display: flex; flex-wrap: wrap; gap: 7px; color: var(--muted); font-size: 11px; }
+    .workflow-controls { display: grid; grid-template-columns: minmax(180px, 1.4fr) minmax(160px, 1fr) minmax(120px, .7fr) auto; gap: 9px; align-items: end; }
+    .workflow-controls label { display: grid; gap: 6px; color: #adbbca; font-size: 12px; }
+    .workflow-objective { margin-top: 10px; }
+    .approval-note { align-self: center; color: var(--muted); font-size: 11px; }
+    .pipeline { display: grid; gap: 10px; margin-top: 12px; }
+    .pipeline-step { padding: 13px; border: 1px solid var(--line); border-left: 3px solid #54718c; border-radius: 9px; background: #0c131d; }
+    .pipeline-step.completed { border-left-color: var(--green); }
+    .pipeline-step.blocked { border-left-color: var(--red); }
+    .pipeline-step.awaiting_approval { border-left-color: var(--yellow); }
+    .pipeline-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .pipeline-details { display: grid; gap: 6px; margin-top: 9px; color: var(--muted); font-size: 11px; }
+    .digest { overflow-wrap: anywhere; color: #9dcddd; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .workflow-output { margin-top: 8px; padding: 9px; border-radius: 7px; color: #c9d7e5; background: #080e15; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+    .company-run-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .company-run-actions button { padding: 6px 8px; font-size: 11px; }
+    .scroll-table { max-height: 520px; overflow: auto; }
+    .mission-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: end; }
+    .mission-form label { display: grid; gap: 6px; color: #adbbca; font-size: 12px; }
+    .permission-list, .stack-status { display: flex; flex-wrap: wrap; gap: 8px; }
+    .permission-toggle { display: inline-flex !important; grid-auto-flow: column; align-items: center; gap: 7px !important; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #0c131d; }
+    .permission-toggle input { width: auto; }
+    .stack-project { display: inline-flex; gap: 6px; align-items: center; }
+    .mission-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .empty { padding: 25px 12px; color: var(--muted); text-align: center; }
+    dialog { width: min(680px, calc(100vw - 24px)); max-height: 90vh; overflow: auto; padding: 0; border: 1px solid #38516a; border-radius: 13px; color: #e5edf7; background: #101923; box-shadow: 0 24px 80px #000b; }
+    dialog::backdrop { background: #03070dcc; backdrop-filter: blur(3px); }
+    .dialog-head, .dialog-body, .dialog-actions { padding: 16px 18px; }
+    .dialog-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); }
+    .dialog-body { display: grid; gap: 12px; }
+    .dialog-body label { display: grid; gap: 6px; color: #adbbca; font-size: 12px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--line); }
+    textarea { min-height: 100px; resize: vertical; }
+    #editPrompt { min-height: 180px; }
+    pre { max-height: 280px; overflow: auto; margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; color: #cfe7f3; background: #080e15; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .inline-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .switch-state { min-width: 75px; }
+    footer { padding-top: 24px; color: #65768a; font-size: 11px; text-align: center; }
+    @media (max-width: 1100px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .toolbar { grid-template-columns: 1fr 1fr; } .toolbar input { grid-column: 1 / -1; } .two-col { grid-template-columns: 1fr; } .workflow-controls { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .brand { width: 100%; } .auth-box { flex-basis: 100%; max-width: none; } .grid { grid-template-columns: 1fr 1fr; gap: 8px; } .department-grid { grid-template-columns: 1fr; } .workflow-controls, .mission-form { grid-template-columns: 1fr; } .card { min-height: 100px; padding: 12px; } .card-value { font-size: 23px; } .toolbar { grid-template-columns: 1fr; } .toolbar input { grid-column: auto; } main { padding-top: 16px; } th, td { padding: 9px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">FW</div>
+      <div><h1>AI FIREWALL <span class="muted">/ بوابة الحوكمة</span></h1><small>Security &amp; Agent Governance</small></div>
+    </div>
+    <form class="auth-box" id="authForm">
+      <input id="tokenInput" type="password" dir="ltr" autocomplete="off" aria-label="Paste JWT bearer token" placeholder="Paste JWT bearer token">
+      <button class="primary" type="submit">Connect</button>
+      <button class="ghost" id="disconnectButton" type="button">Clear</button>
+    </form>
+    <div id="connectionStatus" class="connection" role="status">Token stays in this page memory only. Paste an admin JWT for controls and audit data.</div>
+  </header>
+
+  <main>
+    <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+      <button class="tab" role="tab" aria-selected="true" aria-controls="overviewPanel" data-tab="overviewPanel">Overview / نظرة عامة</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="companyPanel" data-tab="companyPanel">Enterprise / Company Operations</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="fleetPanel" data-tab="fleetPanel">60 Agents Fleet / الوكلاء</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="defensesPanel" data-tab="defensesPanel">Active Defenses / الدفاعات</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="auditPanel" data-tab="auditPanel">Audit &amp; Risk / التدقيق والمخاطر</button>
+    </nav>
+
+    <section class="panel active" id="overviewPanel" role="tabpanel">
+      <div class="section-heading">
+        <div><h2>Overview &amp; Kill-Switch</h2><p class="subtitle">Live gateway status and governed agent capacity.</p></div>
+        <div class="inline-actions"><span id="killStatus" class="pill unknown">Unknown</span><button id="killToggle" class="danger" type="button" disabled>Toggle global kill-switch</button><button class="ghost" data-refresh type="button">Refresh</button></div>
+      </div>
+      <div class="grid">
+        <article class="card"><div class="card-label">Total agents</div><div class="card-value" id="totalAgents">—</div><div class="card-note">Seeded registry</div></article>
+        <article class="card"><div class="card-label">Active agents</div><div class="card-value" id="activeAgents">—</div><div class="card-note">Enabled for governed use</div></article>
+        <article class="card"><div class="card-label">OSS adapters</div><div class="card-value" id="ossCount">—</div><div class="card-note" id="ossNote">Install status unavailable</div></article>
+        <article class="card"><div class="card-label">Global gateway</div><div class="card-value" id="gatewayStatus">—</div><div class="card-note">Health endpoint status</div></article>
+        <article class="card"><div class="card-label">LLM providers</div><div class="card-value" id="llmProviderCount">—</div><div class="card-note" id="llmProviderNote">Admin status unavailable</div></article>
+      </div>
+      <div class="surface">
+        <h3>Quick actions</h3>
+        <div class="inline-actions">
+          <button type="button" data-open-tab="fleetPanel">Browse agents</button>
+          <button type="button" data-open-tab="companyPanel">Company operations</button>
+          <button type="button" data-open-tab="defensesPanel">Inspect defenses</button>
+          <button type="button" data-open-tab="auditPanel">Review audit &amp; risk</button>
+          <span id="overviewStatus" class="status-line" role="status"></span>
+        </div>
+      </div>
+      <article class="surface">
+        <div class="section-heading"><div><h3>Live LLM provider health</h3><p class="subtitle">Provider and circuit state only; API credentials are never returned.</p></div><button class="ghost" id="refreshLlmStatus" type="button">Refresh providers</button></div>
+        <div id="llmProviderRows" class="defense-list"><div class="muted">Connect as admin to view provider health.</div></div>
+      </article>
+    </section>
+
+    <section class="panel" id="companyPanel" role="tabpanel">
+      <div class="section-heading">
+        <div><h2>Enterprise / Company Operations</h2><p class="subtitle">Governed cross-department workflows with approval gates and tenant-bound runs.</p></div>
+        <button class="ghost" id="refreshCompany" type="button">Refresh company data</button>
+      </div>
+      <article class="surface">
+        <div class="section-heading"><div><h3>Mission Control</h3><p class="subtitle">Read-only public research with firewall-screened content and DLP-checked reports.</p></div><button class="primary" id="googleSignIn" type="button">Sign in with Google</button></div>
+        <div class="permission-list" aria-label="Optional local hardware permissions">
+          <label class="permission-toggle"><input type="checkbox" data-permission="mic_enabled"> Mic</label>
+          <label class="permission-toggle"><input type="checkbox" data-permission="camera_enabled"> Camera</label>
+          <label class="permission-toggle"><input type="checkbox" data-permission="screen_enabled"> Screen</label>
+          <label class="permission-toggle"><input type="checkbox" data-permission="browser_enabled"> Browser research</label>
+          <button type="button" class="ghost" id="savePermissions">Save permissions</button>
+        </div>
+        <div id="permissionStatus" class="status-line" role="status">Hardware access is off until explicitly enabled.</div>
+        <div class="mission-form">
+          <label>Company type<select id="missionIndustry">
+            <option value="real_estate">Real estate</option><option value="recruiting">Recruiting</option>
+            <option value="ecommerce">E-commerce</option><option value="marketing">Marketing</option>
+            <option value="sales_b2b">B2B sales</option><option value="custom">Custom</option>
+          </select></label>
+          <label>Location<input id="missionLocation" maxlength="200" placeholder="City, region, or market"></label>
+          <label>Mode<select id="missionMode"><option value="sandbox">Sandbox</option><option value="live">Live</option></select></label>
+          <label>Maximum results<input id="missionMaxResults" type="number" min="1" max="100" value="20"></label>
+        </div>
+        <label class="workflow-objective">Mission goal<textarea id="missionGoal" maxlength="4000" placeholder="Describe the public information to research"></textarea></label>
+        <div class="inline-actions"><button class="primary" id="launchMission" type="button">Launch mission</button><span id="missionStatus" class="status-line" role="status"></span></div>
+        <div class="surface"><h3>18-project local stack status</h3><div id="stackStatusBar" class="stack-status"><span class="muted">Connect to load stack availability.</span></div></div>
+        <div class="table-wrap scroll-table"><table><thead><tr><th>Type</th><th>Offer / Buyer</th><th>Price / Readiness</th><th>Location</th><th>Public contact</th><th>Summary</th><th>Source</th></tr></thead><tbody id="missionRows"><tr><td class="empty" colspan="7">Launch a mission to see results.</td></tr></tbody></table></div>
+        <div id="missionReportLinks" class="mission-links"></div>
+      </article>
+      <article class="surface">
+        <div class="section-heading"><div><h3>Organization chart</h3><p class="subtitle" id="orgChartSummary">10 departments · 60 agents</p></div></div>
+        <div id="orgChartCards" class="department-grid"><div class="muted">Connect with a JWT to load organization data.</div></div>
+      </article>
+      <article class="surface">
+        <h3>Cross-department workflow runner</h3>
+        <div class="workflow-controls">
+          <label>Workflow<select id="workflowSelect" aria-label="Select workflow"><option value="">Load workflows…</option></select></label>
+          <label>Company type<select id="workflowCompanyFilter" aria-label="Filter workflow company type"><option value="">All company types</option></select></label>
+          <label>Mode<select id="workflowMode"><option value="sandbox">Sandbox</option><option value="live">Live</option></select></label>
+          <label class="pill"><input id="autoApprove" class="check-small" type="checkbox"> Auto-approve</label>
+        </div>
+        <div class="approval-note">Auto-approve is admin-only. Server-side approval gates always apply.</div>
+        <label class="workflow-objective dialog-body">Objective<textarea id="workflowObjective" dir="auto" maxlength="12000" placeholder="Describe the business objective for this workflow"></textarea></label>
+        <div class="inline-actions"><button class="primary" id="runWorkflow" type="button">Run workflow</button><span id="workflowStatus" class="status-line" role="status"></span></div>
+        <div id="workflowVisualizer" class="pipeline" aria-live="polite"></div>
+      </article>
+      <article class="surface">
+        <div class="section-heading"><div><h3>Recent runs &amp; pending approvals</h3><p class="subtitle">Run listing is scoped by the signed-in tenant unless the caller is an admin.</p></div><button class="ghost" id="refreshRuns" type="button">Refresh runs</button></div>
+        <div class="table-wrap scroll-table"><table><thead><tr><th>Workflow</th><th>Status</th><th>Hops</th><th>Risk</th><th>Summary</th><th>Approval</th></tr></thead><tbody id="companyRunRows"><tr><td class="empty" colspan="6">Connect with a JWT to load runs.</td></tr></tbody></table></div>
+      </article>
+    </section>
+
+    <section class="panel" id="fleetPanel" role="tabpanel">
+      <div class="section-heading">
+        <div><h2>60 Agents Fleet</h2><p class="subtitle">Search, filter, edit, toggle, and safely test registered agents.</p></div>
+        <button class="ghost" data-refresh type="button">Refresh fleet</button>
+      </div>
+      <div class="toolbar">
+        <input id="agentSearch" type="search" dir="auto" placeholder="Search name, description, or ID" aria-label="Search agents">
+        <select id="departmentFilter" aria-label="Filter department"><option value="">All departments</option></select>
+        <select id="companyFilter" aria-label="Filter company type"><option value="">All company types</option></select>
+        <label class="pill"><input id="enabledFilter" class="check-small" type="checkbox"> Enabled only</label>
+      </div>
+      <div id="fleetStatus" class="status-line" role="status"></div>
+      <div class="table-wrap scroll-table">
+        <table>
+          <thead><tr><th>Agent</th><th>Department</th><th>Company</th><th>Risk</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="agentRows"><tr><td class="empty" colspan="6">Connect with a JWT to load agents.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="defensesPanel" role="tabpanel">
+      <div class="section-heading"><div><h2>Active Defenses</h2><p class="subtitle">20 response tools · 8 built-in engines · 5 optional OSS adapters.</p></div><button class="ghost" data-refresh type="button">Refresh defenses</button></div>
+      <div class="two-col">
+        <article class="surface"><h3>20 Response tools</h3><div id="responseTools" class="defense-list"><div class="muted">Connect with an admin JWT to load tools.</div></div></article>
+        <article class="surface"><h3>8 Built-in proactive engines</h3><div id="builtinEngines" class="defense-list"></div></article>
+        <article class="surface"><h3>5 Open-source adapters</h3><div id="ossAdapters" class="defense-list"><div class="muted">Adapter status not loaded.</div></div></article>
+        <article class="surface"><h3>Defense status</h3><p class="subtitle">Built-in deterministic guards remain available independently of optional adapter installation.</p><div id="defenseStatus" class="status-line"></div></article>
+      </div>
+    </section>
+
+    <section class="panel" id="auditPanel" role="tabpanel">
+      <div class="section-heading"><div><h2>Audit Logs &amp; Risk Scores</h2><p class="subtitle">DLP-sanitized records and per-session adaptive risk.</p></div><button class="ghost" data-refresh type="button">Refresh audit &amp; risk</button></div>
+      <div class="two-col">
+        <article class="surface"><h3>Session risk scores</h3><div class="table-wrap scroll-table"><table><thead><tr><th>Session</th><th>Score</th><th>Level</th><th>Signals</th></tr></thead><tbody id="riskRows"><tr><td class="empty" colspan="4">Connect with an admin JWT to load risk scores.</td></tr></tbody></table></div></article>
+        <article class="surface"><h3>Recent audit events</h3><div class="table-wrap scroll-table"><table><thead><tr><th>Time</th><th>Event</th><th>Severity</th><th>Sanitized context</th></tr></thead><tbody id="auditRows"><tr><td class="empty" colspan="4">Connect with an admin JWT to load audit events.</td></tr></tbody></table></div></article>
+      </div>
+    </section>
+    <footer>Local dashboard · API requests stay on this gateway origin · JWT held in page memory only</footer>
+  </main>
+
+  <dialog id="editDialog" aria-labelledby="editTitle">
+    <form id="editForm">
+      <div class="dialog-head"><h3 id="editTitle">Edit agent</h3><button type="button" class="ghost" data-close="editDialog" aria-label="Close">✕</button></div>
+      <div class="dialog-body">
+        <label>Name<input id="editName" maxlength="160" required></label>
+        <label>System prompt<textarea id="editPrompt" maxlength="12000" required></textarea></label>
+        <label>Allowed tools <span class="muted">(comma-separated; policy is enforced server-side)</span><input id="editTools" dir="auto"></label>
+        <label>DLP mode<select id="editDlp"><option value="mask">mask</option><option value="block">block</option></select></label>
+        <label>Maximum tokens<input id="editTokens" type="number" min="128" max="32768" required></label>
+        <div id="editStatus" class="status-line" role="status"></div>
+      </div>
+      <div class="dialog-actions"><button type="button" data-close="editDialog">Cancel</button><button class="primary" type="submit">Save changes</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="testDialog" aria-labelledby="testTitle">
+    <form id="testForm">
+      <div class="dialog-head"><h3 id="testTitle">Live agent test</h3><button type="button" class="ghost" data-close="testDialog" aria-label="Close">✕</button></div>
+      <div class="dialog-body">
+        <label>Test message<textarea id="testMessage" dir="auto" maxlength="12000" required placeholder="Enter a safe message or a controlled test case"></textarea></label>
+        <label>Mode<select id="testMode"><option value="sandbox">Sandbox</option><option value="live">Live</option></select></label>
+        <div class="inline-actions"><button class="primary" type="submit">Run full firewall test</button><span id="testStatus" class="status-line" role="status"></span></div>
+        <h3>Result</h3><div id="testDecision" class="pill unknown">No decision</div><div id="testProvider" class="status-line">Provider: —</div><div id="testRisk" class="status-line">Risk score: —</div><div id="testTools" class="status-line">Triggered tools: —</div><pre id="testResult" dir="auto">No test has run.</pre>
+      </div>
+      <div class="dialog-actions"><button type="button" data-close="testDialog">Close</button></div>
+    </form>
+  </dialog>
+
+  <script nonce="{{CSP_NONCE}}">
+    "use strict";
+    const DEPARTMENTS = [
+      "Sales & Revenue", "Customer Support & Success", "Finance, Accounting & Billing",
+      "HR & Talent Operations", "Legal, Risk & Compliance", "Engineering, DevOps & IT",
+      "Security & SOC Operations", "Marketing & Content",
+      "Operations, Logistics & Supply Chain", "Executive Strategy & Analytics"
+    ];
+    const COMPANY_TYPES = [
+      "SaaS", "E-Commerce", "Healthcare", "FinTech", "Logistics",
+      "Retail", "Manufacturing", "Agency", "Real Estate", "Universal"
+    ];
+    const BUILTIN_ENGINES = [
+      "Behavioral anomaly profiler", "Split-payload correlator", "Semantic intent scorer",
+      "Canary honeytoken monitor", "Egress & DNS guard", "File payload sanitizer",
+      "Replayable session recorder", "Adaptive risk engine"
+    ];
+    const OSS_NAMES = {
+      llm_guard: "LLM Guard", presidio: "Presidio", yara: "YARA",
+      gitleaks: "Gitleaks", prometheus_client: "Prometheus"
+    };
+    let bearerToken = "";
+    let agents = [];
+    let selectedAgent = null;
+    let googlePopup = null;
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, className, text) => {
+      const item = document.createElement(tag);
+      if (className) item.className = className;
+      if (text !== undefined) item.textContent = String(text);
+      return item;
+    };
+    const nonce = () => {
+      if (crypto.randomUUID) return crypto.randomUUID();
+      const bytes = new Uint8Array(24);
+      crypto.getRandomValues(bytes);
+      return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    };
+    async function api(path, options = {}) {
+      if (!bearerToken) throw new Error("Paste a JWT and connect first.");
+      const method = options.method || "GET";
+      const requestHeaders = {
+        "Authorization": `Bearer ${bearerToken}`,
+        "X-Request-Nonce": nonce(),
+        "X-Request-Timestamp": String(Math.floor(Date.now() / 1000))
+      };
+      if (options.body !== undefined) requestHeaders["Content-Type"] = "application/json";
+      const response = await fetch(path, {
+        method,
+        headers: requestHeaders,
+        body: options.body === undefined ? undefined : JSON.stringify(options.body),
+        cache: "no-store",
+        credentials: "same-origin"
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error?.code || `HTTP_${response.status}`);
+      return data;
+    }
+    function setStatus(id, message, isError = false) {
+      const target = $(id);
+      target.textContent = message;
+      target.classList.toggle("status-error", isError);
+      target.classList.toggle("status-muted", !isError);
+    }
+    function showTab(panelId) {
+      document.querySelectorAll(".tab").forEach((tab) => {
+        const selected = tab.dataset.tab === panelId;
+        tab.setAttribute("aria-selected", String(selected));
+      });
+      document.querySelectorAll(".panel").forEach((panel) => panel.classList.toggle("active", panel.id === panelId));
+    }
+    function fillFilters() {
+      for (const [selectId, values] of [["departmentFilter", DEPARTMENTS], ["companyFilter", COMPANY_TYPES]]) {
+        const select = $(selectId);
+        const first = select.firstElementChild;
+        select.replaceChildren(first);
+        values.forEach((value) => select.append(el("option", "", value)));
+      }
+      const companyFilter = $("workflowCompanyFilter");
+      COMPANY_TYPES.forEach((value) => companyFilter.append(el("option", "", value)));
+    }
+    function agentFilteredList() {
+      const search = $("agentSearch").value.trim().toLocaleLowerCase();
+      const department = $("departmentFilter").value;
+      const company = $("companyFilter").value;
+      const enabledOnly = $("enabledFilter").checked;
+      return agents.filter((agent) => {
+        const searchable = `${agent.agent_id} ${agent.name} ${agent.description} ${agent.department}`.toLocaleLowerCase();
+        return (!search || searchable.includes(search))
+          && (!department || agent.department === department)
+          && (!company || agent.company_type === company)
+          && (!enabledOnly || agent.enabled);
+      });
+    }
+    function renderAgents() {
+      const rows = $("agentRows");
+      rows.replaceChildren();
+      const filtered = agentFilteredList();
+      $("fleetStatus").textContent = `${filtered.length} of ${agents.length} agents`;
+      if (!filtered.length) {
+        const row = el("tr");
+        const cell = el("td", "empty", bearerToken ? "No agents match these filters." : "Connect with a JWT to load agents.");
+        cell.colSpan = 6;
+        row.append(cell);
+        rows.append(row);
+        return;
+      }
+      filtered.forEach((agent) => {
+        const row = el("tr");
+        const identity = el("td");
+        identity.append(el("div", "agent-name", agent.name), el("div", "agent-id", agent.agent_id));
+        row.append(identity, el("td", "", agent.department), el("td", "", agent.company_type));
+        const risk = el("td");
+        risk.append(el("span", `pill risk-${agent.risk_tier.toLowerCase()}`, agent.risk_tier));
+        row.append(risk);
+        const status = el("td");
+        status.append(el("span", `pill ${agent.enabled ? "on" : "off"}`, agent.enabled ? "Enabled" : "Disabled"));
+        row.append(status);
+        const actions = el("td");
+        const group = el("div", "row-actions");
+        const edit = el("button", "", "Edit");
+        edit.type = "button";
+        edit.addEventListener("click", () => openEdit(agent));
+        const test = el("button", "", "Live test");
+        test.type = "button";
+        test.addEventListener("click", () => openTest(agent));
+        const toggle = el("button", "", agent.enabled ? "Disable" : "Enable");
+        toggle.type = "button";
+        toggle.disabled = !bearerToken;
+        toggle.addEventListener("click", () => toggleAgent(agent));
+        group.append(edit, test, toggle);
+        actions.append(group);
+        row.append(actions);
+        rows.append(row);
+      });
+    }
+    async function loadAgents() {
+      try {
+        const data = await api("/agents");
+        agents = data.agents || [];
+        $("totalAgents").textContent = String(agents.length);
+        $("activeAgents").textContent = String(agents.filter((agent) => agent.enabled).length);
+        renderAgents();
+      } catch (error) {
+        setStatus("fleetStatus", error.message, true);
+        renderAgents();
+      }
+    }
+    function openEdit(agent) {
+      selectedAgent = agent;
+      $("editTitle").textContent = `Edit · ${agent.name}`;
+      $("editName").value = agent.name;
+      $("editPrompt").value = agent.system_prompt;
+      $("editTools").value = agent.allowed_tools.join(", ");
+      $("editDlp").value = agent.dlp_mode;
+      $("editTokens").value = String(agent.max_tokens);
+      setStatus("editStatus", "");
+      $("editDialog").showModal();
+    }
+    function openTest(agent) {
+      selectedAgent = agent;
+      $("testTitle").textContent = `Live test · ${agent.name}`;
+      $("testMessage").value = "";
+      $("testMode").value = "sandbox";
+      $("testDecision").textContent = "No decision";
+      $("testDecision").className = "pill unknown";
+      $("testProvider").textContent = "Provider: —";
+      $("testRisk").textContent = "Risk score: —";
+      $("testTools").textContent = "Triggered tools: —";
+      $("testResult").textContent = "No test has run.";
+      setStatus("testStatus", "");
+      $("testDialog").showModal();
+    }
+    async function toggleAgent(agent) {
+      try {
+        await api(`/agents/${encodeURIComponent(agent.agent_id)}/toggle`, {
+          method: "POST", body: { enabled: !agent.enabled }
+        });
+        await loadAgents();
+        setStatus("fleetStatus", `${agent.name} status updated.`);
+      } catch (error) {
+        setStatus("fleetStatus", error.message, true);
+      }
+    }
+    function rowFor(cells) {
+      const row = el("tr");
+      cells.forEach((value) => row.append(el("td", "", value)));
+      return row;
+    }
+    async function loadOverview() {
+      try {
+        const health = await fetch("/health", { cache: "no-store" });
+        const healthy = health.ok;
+        $("gatewayStatus").textContent = healthy ? "Healthy" : "Halted";
+        $("gatewayStatus").classList.toggle("gateway-healthy", healthy);
+        $("gatewayStatus").classList.toggle("gateway-halted", !healthy);
+        $("killStatus").textContent = healthy ? "Traffic enabled" : "Global stop active";
+        $("killStatus").className = `pill ${healthy ? "on" : "off"}`;
+        $("killToggle").textContent = healthy ? "Activate global kill-switch" : "Deactivate global kill-switch";
+        $("killToggle").disabled = !bearerToken;
+        $("killToggle").classList.toggle("danger", healthy);
+        $("killToggle").classList.toggle("primary", !healthy);
+      } catch (_) {
+        $("gatewayStatus").textContent = "Unavailable";
+        $("killStatus").textContent = "Unknown";
+        $("killStatus").className = "pill unknown";
+      }
+      if (bearerToken) {
+        try {
+          const llm = await api("/admin/llm-status");
+          const providers = Object.entries(llm || {});
+          const configured = providers.filter(([, status]) => status.configured);
+          $("llmProviderCount").textContent = `${configured.length}/${providers.length}`;
+          $("llmProviderNote").textContent = providers.length
+            ? providers.map(([name, status]) =>
+              `${name}: ${status.configured ? "configured" : "not configured"} · ${status.model} · circuit ${status.circuit_state}`
+            ).join(" | ")
+            : "No provider status available";
+          renderLlmProviderStatus(llm);
+        } catch (error) {
+          $("llmProviderCount").textContent = "—";
+          $("llmProviderNote").textContent = error.message === "AUTHENTICATION_ERROR"
+            ? "Admin access required"
+            : error.message;
+          $("llmProviderRows").replaceChildren(el("div", "status-line", error.message));
+        }
+      } else {
+        $("llmProviderCount").textContent = "—";
+        $("llmProviderNote").textContent = "Connect as admin to view";
+        $("llmProviderRows").replaceChildren(el("div", "muted", "Connect as admin to view provider health."));
+      }
+    }
+    function renderLlmProviderStatus(status) {
+      const container = $("llmProviderRows");
+      container.replaceChildren();
+      const providers = Object.entries(status || {});
+      if (!providers.length) {
+        container.append(el("div", "muted", "No provider information is configured."));
+        return;
+      }
+      providers.forEach(([name, state]) => {
+        const row = el("div", "defense-item");
+        const active = Boolean(state.configured);
+        const circuit = state.circuit_state || "unknown";
+        row.append(
+          el("span", "", `${name} · ${state.model || "model unknown"}`),
+          el("span", `pill ${active ? "available" : "unavailable"}`, `${active ? "configured" : "not configured"} · circuit ${circuit}`)
+        );
+        container.append(row);
+      });
+    }
+    async function loadDefenses() {
+      $("builtinEngines").replaceChildren();
+      BUILTIN_ENGINES.forEach((name) => {
+        const item = el("div", "defense-item");
+        item.append(el("span", "", name), el("span", "pill on", "Built-in"));
+        $("builtinEngines").append(item);
+      });
+      try {
+        const data = await api("/admin/tools");
+        const list = $("responseTools");
+        list.replaceChildren();
+        (data.tools || []).forEach((name) => {
+          const item = el("div", "defense-item");
+          const count = data.execution_counts?.[name] ?? 0;
+          item.append(el("span", "", name), el("span", "pill on", `${count} runs`));
+          list.append(item);
+        });
+      } catch (error) {
+        $("responseTools").replaceChildren(el("div", "status-line", error.message));
+      }
+      try {
+        const data = await api("/admin/oss-status");
+        const list = $("ossAdapters");
+        list.replaceChildren();
+        Object.entries(data.adapters || {}).forEach(([key, value]) => {
+          const item = el("div", "defense-item");
+          const active = Boolean(value.available);
+          item.append(
+            el("span", "", OSS_NAMES[key] || key),
+            el("span", `pill ${active ? "available" : "unavailable"}`, active ? "Available" : "Fallback")
+          );
+          list.append(item);
+        });
+        const enabled = Object.values(data.adapters || {}).filter((entry) => entry.available).length;
+        $("ossCount").textContent = `${enabled}/5`;
+        $("ossNote").textContent = `${5 - enabled} optional adapter(s) unavailable; core guards remain active`;
+        $("defenseStatus").textContent = "Built-in engines active · optional adapters shown by availability";
+      } catch (error) {
+        $("ossAdapters").replaceChildren(el("div", "status-line", error.message));
+        $("ossCount").textContent = "—";
+        $("ossNote").textContent = "Admin access required";
+        $("defenseStatus").textContent = error.message;
+      }
+    }
+    async function loadAuditRisk() {
+      try {
+        const data = await api("/admin/risk-scores");
+        const rows = $("riskRows");
+        rows.replaceChildren();
+        const records = Object.values(data.risk_scores || {});
+        if (!records.length) {
+          const row = el("tr"); const cell = el("td", "empty", "No risk scores recorded.");
+          cell.colSpan = 4; row.append(cell); rows.append(row);
+        } else {
+          records.forEach((item) => rows.append(rowFor([
+            item.session_id, item.score, item.level, (item.signals || []).length
+          ])));
+        }
+      } catch (error) {
+        $("riskRows").replaceChildren();
+        const row = el("tr"); const cell = el("td", "empty", error.message);
+        cell.colSpan = 4; row.append(cell); $("riskRows").append(row);
+      }
+      try {
+        const data = await api("/admin/audit-logs");
+        const rows = $("auditRows");
+        rows.replaceChildren();
+        const entries = data.logs || [];
+        if (!entries.length) {
+          const row = el("tr"); const cell = el("td", "empty", "No audit events recorded.");
+          cell.colSpan = 4; row.append(cell); rows.append(row);
+        } else {
+          entries.slice().reverse().forEach((entry) => {
+            const context = JSON.stringify(entry.context || {});
+            rows.append(rowFor([
+              entry.timestamp ? new Date(entry.timestamp * 1000).toLocaleString() : "—",
+              entry.event_type || "—",
+              entry.severity || "—",
+              context
+            ]));
+          });
+        }
+      } catch (error) {
+        $("auditRows").replaceChildren();
+        const row = el("tr"); const cell = el("td", "empty", error.message);
+        cell.colSpan = 4; row.append(cell); $("auditRows").append(row);
+      }
+    }
+    function renderOrgChart(departments) {
+      const container = $("orgChartCards");
+      container.replaceChildren();
+      const total = departments.reduce((sum, item) => sum + Number(item.total_count || 0), 0);
+      $("orgChartSummary").textContent = `${departments.length} departments · ${total} agents`;
+      departments.forEach((department) => {
+        const card = el("article", "department-card");
+        card.append(el("h4", "", department.department));
+        const meta = el("div", "department-meta");
+        meta.append(
+          el("span", "", `Head: ${department.head_agent_id}`),
+          el("span", "pill on", `${department.enabled_count}/${department.total_count} enabled`),
+          el("span", `pill risk-${String(department.default_risk_tier).toLowerCase()}`, `Default risk: ${department.default_risk_tier}`)
+        );
+        card.append(meta);
+        container.append(card);
+      });
+    }
+    async function loadOrgChart() {
+      try {
+        const data = await api("/company/org-chart");
+        renderOrgChart(data.departments || []);
+      } catch (error) {
+        $("orgChartCards").replaceChildren(el("div", "status-line status-error", error.message));
+      }
+    }
+    async function loadWorkflows() {
+      const filter = $("workflowCompanyFilter").value;
+      const path = filter
+        ? `/company/workflows?company_type=${encodeURIComponent(filter)}`
+        : "/company/workflows";
+      try {
+        const data = await api(path);
+        const select = $("workflowSelect");
+        const previous = select.value;
+        select.replaceChildren(el("option", "", "Select a workflow"));
+        select.firstElementChild.value = "";
+        (data.workflows || []).forEach((workflow) => {
+          const option = el("option", "", `${workflow.name} · ${workflow.steps.length} steps`);
+          option.value = workflow.workflow_id;
+          option.dataset.description = workflow.description;
+          select.append(option);
+        });
+        if ([...select.options].some((option) => option.value === previous)) select.value = previous;
+      } catch (error) {
+        $("workflowSelect").replaceChildren(el("option", "", error.message));
+        $("workflowSelect").firstElementChild.value = "";
+      }
+    }
+    function renderWorkflowRun(run) {
+      const container = $("workflowVisualizer");
+      container.replaceChildren();
+      const heading = el("div", "status-line", `Run ${run.run_id} · ${run.status} · ${run.total_hops} hops · max risk ${run.max_risk_score}`);
+      container.append(heading);
+      (run.steps || []).forEach((step) => {
+        const card = el("article", `pipeline-step ${step.status}`);
+        const head = el("div", "pipeline-head");
+        head.append(el("strong", "", `${step.order}. ${step.department} · ${step.agent_name}`));
+        head.append(el("span", `pill ${step.status === "completed" ? "on" : step.status === "blocked" ? "off" : "unknown"}`, step.status));
+        card.append(head);
+        const details = el("div", "pipeline-details");
+        details.append(
+          el("span", "", `Risk: ${step.risk_score} · Provider: ${step.provider_used}`),
+          el("span", "", `Agent: ${step.agent_id}`),
+          el("span", "", `Defense tools: ${(step.active_tools_triggered || []).join(", ") || "none"}`),
+          el("span", "digest", `SHA-256: ${step.handoff_digest}`),
+        );
+        card.append(details);
+        card.append(el("div", "workflow-output", step.sanitized_output || step.blocked_reason || ""));
+        container.append(card);
+      });
+      if (!run.steps?.length) {
+        container.append(el("div", "pipeline-step blocked", run.final_summary || "Workflow did not execute any steps."));
+      }
+      setStatus("workflowStatus", `${run.status}: ${run.final_summary || "Workflow processed."}`, run.status === "blocked" || run.status === "failed");
+    }
+    async function runCompanyWorkflow() {
+      const workflowId = $("workflowSelect").value;
+      const objective = $("workflowObjective").value;
+      if (!workflowId || !objective.trim()) {
+        setStatus("workflowStatus", "Select a workflow and enter an objective.", true);
+        return;
+      }
+      $("runWorkflow").disabled = true;
+      setStatus("workflowStatus", "Running through the firewall…");
+      try {
+        const run = await api("/company/workflows/run", {
+          method: "POST",
+          body: {
+            workflow_id: workflowId,
+            objective,
+            mode: $("workflowMode").value,
+            auto_approve: $("autoApprove").checked
+          }
+        });
+        renderWorkflowRun(run);
+        await loadRuns();
+      } catch (error) {
+        setStatus("workflowStatus", error.message, true);
+      } finally {
+        $("runWorkflow").disabled = false;
+      }
+    }
+    async function decideRun(runId, decision) {
+      try {
+        const run = await api(`/company/runs/${encodeURIComponent(runId)}/decision`, {
+          method: "POST",
+          body: { decision, approved_by: "dashboard-admin" }
+        });
+        renderWorkflowRun(run);
+        await loadRuns();
+      } catch (error) {
+        setStatus("workflowStatus", error.message, true);
+      }
+    }
+    async function loadRuns() {
+      try {
+        const data = await api("/company/runs");
+        const rows = $("companyRunRows");
+        rows.replaceChildren();
+        const runs = (data.runs || []).slice().reverse();
+        if (!runs.length) {
+          const row = el("tr"); const cell = el("td", "empty", "No workflow runs.");
+          cell.colSpan = 6; row.append(cell); rows.append(row);
+          return;
+        }
+        runs.forEach((run) => {
+          const row = el("tr");
+          row.append(
+            el("td", "", run.workflow_id),
+            el("td", "", run.status),
+            el("td", "", run.total_hops),
+            el("td", "", run.max_risk_score),
+            el("td", "", run.final_summary),
+          );
+          const actionCell = el("td");
+          if (run.status === "paused_for_approval") {
+            const actions = el("div", "company-run-actions");
+            const approve = el("button", "", "Approve");
+            approve.type = "button";
+            approve.addEventListener("click", () => decideRun(run.run_id, "approve"));
+            const reject = el("button", "danger", "Reject");
+            reject.type = "button";
+            reject.addEventListener("click", () => decideRun(run.run_id, "reject"));
+            actions.append(approve, reject);
+            actionCell.append(actions);
+          } else {
+            actionCell.textContent = run.run_id;
+          }
+          row.append(actionCell);
+          rows.append(row);
+        });
+      } catch (error) {
+        $("companyRunRows").replaceChildren();
+        const row = el("tr"); const cell = el("td", "empty", error.message);
+        cell.colSpan = 6; row.append(cell); $("companyRunRows").append(row);
+      }
+    }
+    async function loadCompany() {
+      if (!bearerToken) {
+        $("orgChartCards").replaceChildren(el("div", "muted", "Connect with a JWT to load organization data."));
+        $("stackStatusBar").replaceChildren(el("span", "muted", "Connect to load stack availability."));
+        return;
+      }
+      await Promise.all([loadOrgChart(), loadWorkflows(), loadRuns(), loadIOPermissions(), loadStackStatus()]);
+    }
+    async function loadIOPermissions() {
+      try {
+        const data = await api("/io/permissions");
+        const permissions = data.permissions || {};
+        document.querySelectorAll("[data-permission]").forEach((input) => {
+          input.checked = permissions[input.dataset.permission] === true;
+        });
+        setStatus("permissionStatus", "Permissions are session-scoped; no capture happens without a local adapter.");
+      } catch (error) {
+        setStatus("permissionStatus", error.message, true);
+      }
+    }
+    async function saveIOPermissions() {
+      const permissions = {};
+      document.querySelectorAll("[data-permission]").forEach((input) => {
+        permissions[input.dataset.permission] = input.checked;
+      });
+      try {
+        await api("/io/permissions", { method: "POST", body: { permissions } });
+        setStatus("permissionStatus", "Hardware permissions updated for this session.");
+      } catch (error) {
+        setStatus("permissionStatus", error.message, true);
+        await loadIOPermissions();
+      }
+    }
+    async function loadStackStatus() {
+      try {
+        const data = await api("/stack/status");
+        const bar = $("stackStatusBar");
+        bar.replaceChildren();
+        (data.projects || []).forEach((project) => {
+          const item = el("span", "stack-project");
+          item.append(el("span", `pill ${project.available ? "available" : "unavailable"}`, project.id));
+          bar.append(item);
+        });
+        (data.free_llm || []).forEach((provider) => {
+          const state = provider.available ? "available" : provider.cooling_down ? "unknown" : "unavailable";
+          bar.append(el("span", `pill ${state}`, `LLM ${provider.id}: ${provider.available ? "ready" : provider.cooling_down ? "cooldown" : "offline"}`));
+        });
+        setStatus("missionStatus", `Local stack: ${data.available_count || 0}/${data.project_count || 18} projects available.`);
+      } catch (error) {
+        $("stackStatusBar").replaceChildren(el("span", "status-error", error.message));
+      }
+    }
+    function safeSourceLink(url) {
+      try {
+        const parsed = new URL(url, location.origin);
+        if (parsed.protocol !== "https:") return el("span", "", "Source");
+        const link = el("a", "", "Open source");
+        link.href = parsed.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        return link;
+      } catch (_) {
+        return el("span", "", "Source");
+      }
+    }
+    function renderMission(result) {
+      const rows = $("missionRows");
+      rows.replaceChildren();
+      (result.supply || []).forEach((item) => {
+        const row = el("tr");
+        row.append(el("td", "", "Supply"), el("td", "", item.title), el("td", "", item.price || "Not listed"), el("td", "", item.location), el("td", "", "—"), el("td", "", item.details), el("td"));
+        row.lastElementChild.append(safeSourceLink(item.source_url));
+        rows.append(row);
+      });
+      (result.leads || []).forEach((lead, index) => {
+        const row = el("tr");
+        row.append(
+          el("td", "", "Lead"),
+          el("td", "", lead.name_or_org),
+          el("td", "", result.lead_scores?.[index] || "—"),
+          el("td", "", lead.location),
+          el("td", "", [lead.phone, lead.email].filter(Boolean).join(" · ") || "Not listed"),
+          el("td", "", lead.request_summary),
+          el("td")
+        );
+        row.lastElementChild.append(safeSourceLink(lead.source_url));
+        rows.append(row);
+      });
+      if (!rows.childElementCount) {
+        const row = el("tr"); const cell = el("td", "empty", "No public results were found.");
+        cell.colSpan = 7; row.append(cell); rows.append(row);
+      }
+      const links = $("missionReportLinks");
+      links.replaceChildren();
+      for (const [label, filename] of [["Download CSV", result.csv_report], ["Download Markdown", result.markdown_report]]) {
+        if (!filename) continue;
+        const button = el("button", "", label);
+        button.type = "button";
+        button.addEventListener("click", () => downloadMissionReport(filename));
+        links.append(button);
+      }
+      setStatus("missionStatus", `${result.summary} Status: ${result.status}; LLM: ${result.llm_provider}.`, result.status === "blocked" || result.status === "failed");
+    }
+    async function downloadMissionReport(filename) {
+      try {
+        const response = await fetch(`/mission/reports/${encodeURIComponent(filename)}`, {
+          headers: {
+            "Authorization": `Bearer ${bearerToken}`,
+            "X-Request-Nonce": nonce(),
+            "X-Request-Timestamp": String(Math.floor(Date.now() / 1000))
+          },
+          cache: "no-store",
+          credentials: "same-origin"
+        });
+        if (!response.ok) throw new Error(`HTTP_${response.status}`);
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const link = el("a", "");
+        link.href = url; link.download = filename;
+        document.body.append(link); link.click(); link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (error) {
+        setStatus("missionStatus", error.message, true);
+      }
+    }
+    async function launchMission() {
+      if (!$("missionLocation").value.trim() || !$("missionGoal").value.trim()) {
+        setStatus("missionStatus", "Enter a location and mission goal.", true);
+        return;
+      }
+      $("launchMission").disabled = true;
+      setStatus("missionStatus", "Running public research through the firewall…");
+      try {
+        const result = await api("/mission/run", {
+          method: "POST",
+          body: {
+            industry: $("missionIndustry").value,
+            location: $("missionLocation").value,
+            mission_goal: $("missionGoal").value,
+            max_results: Number($("missionMaxResults").value),
+            mode: $("missionMode").value
+          }
+        });
+        renderMission(result);
+      } catch (error) {
+        setStatus("missionStatus", error.message, true);
+      } finally {
+        $("launchMission").disabled = false;
+      }
+    }
+    async function signInWithGoogle() {
+      const popup = window.open("about:blank", "firewall-google-login", "popup,width=540,height=720");
+      if (!popup) {
+        setStatus("permissionStatus", "Allow the sign-in popup and try again.", true);
+        return;
+      }
+      googlePopup = popup;
+      try {
+        const response = await fetch("/auth/google/login", { cache: "no-store", credentials: "same-origin" });
+        const data = await response.json();
+        if (!data.configured || !data.authorization_url) {
+          popup.close();
+          setStatus("permissionStatus", "Google OAuth is not configured. Use an existing local JWT.", true);
+          return;
+        }
+        const oauthUrl = new URL(data.authorization_url);
+        if (oauthUrl.protocol !== "https:" || oauthUrl.hostname !== "accounts.google.com") throw new Error("INVALID_OAUTH_URL");
+        popup.location = oauthUrl.href;
+        setStatus("permissionStatus", "Complete Google sign-in in the popup.");
+      } catch (error) {
+        popup.close();
+        setStatus("permissionStatus", error.message, true);
+      }
+    }
+    window.addEventListener("message", (event) => {
+      if (event.origin !== location.origin || event.source !== googlePopup) return;
+      if (event.data?.type !== "firewall-google-session" || typeof event.data.access_token !== "string") return;
+      bearerToken = event.data.access_token;
+      $("tokenInput").value = bearerToken;
+      googlePopup = null;
+      refreshAll();
+    });
+    async function refreshAll() {
+      if (!bearerToken) {
+        setStatus("overviewStatus", "Paste a JWT to connect.");
+        return;
+      }
+      setStatus("connectionStatus", "Refreshing protected gateway data…");
+      await Promise.all([loadAgents(), loadOverview(), loadDefenses(), loadAuditRisk(), loadCompany()]);
+      setStatus("connectionStatus", "Connected. JWT is held in page memory only.");
+    }
+    document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => showTab(tab.dataset.tab)));
+    document.querySelectorAll("[data-open-tab]").forEach((button) => button.addEventListener("click", () => showTab(button.dataset.openTab)));
+    document.querySelectorAll("[data-refresh]").forEach((button) => button.addEventListener("click", refreshAll));
+    document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => $(button.dataset.close).close()));
+    ["agentSearch", "departmentFilter", "companyFilter", "enabledFilter"].forEach((id) => $(id).addEventListener("input", renderAgents));
+    $("departmentFilter").addEventListener("change", renderAgents);
+    $("companyFilter").addEventListener("change", renderAgents);
+    $("authForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      bearerToken = $("tokenInput").value.trim();
+      if (!bearerToken) {
+        setStatus("connectionStatus", "Paste a JWT first.", true);
+        return;
+      }
+      await refreshAll();
+    });
+    $("disconnectButton").addEventListener("click", () => {
+      bearerToken = "";
+      $("tokenInput").value = "";
+      agents = [];
+      $("totalAgents").textContent = "—";
+      $("activeAgents").textContent = "—";
+      renderAgents();
+      $("killToggle").disabled = true;
+      setStatus("connectionStatus", "Disconnected. JWT cleared from page memory.");
+    });
+    $("editForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!selectedAgent) return;
+      const tools = $("editTools").value.split(",").map((tool) => tool.trim()).filter(Boolean);
+      try {
+        await api(`/agents/${encodeURIComponent(selectedAgent.agent_id)}`, {
+          method: "PATCH",
+          body: {
+            name: $("editName").value,
+            system_prompt: $("editPrompt").value,
+            allowed_tools: tools,
+            dlp_mode: $("editDlp").value,
+            max_tokens: Number($("editTokens").value)
+          }
+        });
+        $("editDialog").close();
+        await loadAgents();
+      } catch (error) {
+        setStatus("editStatus", error.message, true);
+      }
+    });
+    $("testForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!selectedAgent) return;
+      $("testResult").textContent = "Running firewall checks…";
+      try {
+        const result = await api(`/agents/${encodeURIComponent(selectedAgent.agent_id)}/test`, {
+          method: "POST", body: { message: $("testMessage").value, mode: $("testMode").value }
+        });
+        $("testDecision").textContent = result.allowed ? "Allowed" : "Blocked";
+        $("testDecision").className = `pill ${result.allowed ? "on" : "off"}`;
+        $("testProvider").textContent = `Provider: ${result.provider_used || "unknown"}`;
+        $("testRisk").textContent = `Risk score: ${result.risk_score ?? "—"}`;
+        $("testTools").textContent = `Triggered tools: ${(result.active_tools_triggered || []).join(", ") || "none"}`;
+        $("testResult").textContent = JSON.stringify(result, null, 2);
+        setStatus("testStatus", result.allowed ? "Allowed by test pipeline" : "Blocked by test pipeline", !result.allowed);
+      } catch (error) {
+        $("testResult").textContent = "Test request failed.";
+        setStatus("testStatus", error.message, true);
+      }
+    });
+    $("killToggle").addEventListener("click", async () => {
+      const active = $("killStatus").textContent === "Global stop active";
+      if (!window.confirm(active ? "Deactivate the global kill-switch?" : "Halt all gateway traffic?")) return;
+      try {
+        await api("/admin/killswitch", {
+          method: "POST",
+          body: { action: active ? "deactivate" : "activate", reason: "Dashboard administrator action" }
+        });
+        await loadOverview();
+      } catch (error) {
+        setStatus("overviewStatus", error.message, true);
+      }
+    });
+    $("workflowCompanyFilter").addEventListener("change", loadWorkflows);
+    $("runWorkflow").addEventListener("click", runCompanyWorkflow);
+    $("refreshCompany").addEventListener("click", loadCompany);
+    $("refreshRuns").addEventListener("click", loadRuns);
+    $("googleSignIn").addEventListener("click", signInWithGoogle);
+    $("savePermissions").addEventListener("click", saveIOPermissions);
+    $("launchMission").addEventListener("click", launchMission);
+    $("refreshLlmStatus").addEventListener("click", loadOverview);
+    fillFilters();
+    BUILTIN_ENGINES.forEach((name) => {
+      const item = el("div", "defense-item");
+      item.append(el("span", "", name), el("span", "pill on", "Built-in"));
+      $("builtinEngines").append(item);
+    });
+    loadOverview();
+  </script>
+</body>
+</html>

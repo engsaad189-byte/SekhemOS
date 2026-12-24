@@ -1,0 +1,218 @@
+# AI Agent Security Firewall - governance rules
+# This file is the shared policy contract for all six firewall phases.
+
+allowed_tables:
+  - users
+  - orders
+  - documents
+
+blocked_tables:
+  - secrets
+  - audit_logs
+  - system_users
+
+tenant_column: "owner_id"
+max_rows_per_query: 50
+
+auth:
+  enabled: true
+  hash_algorithm: "argon2id"
+  jwt_algorithm: "EdDSA"
+  jwt_session_binding: true
+  jwt_ttl_seconds: 900
+  max_failed_attempts: 5
+  lockout_seconds: 900
+  otp_recovery:
+    enabled: true
+    pre_registered_contacts_only: true
+    ttl_seconds: 300
+    max_attempts: 3
+
+injection_guard:
+  enabled: true
+  untrusted_data_tag: "<UNTRUSTED_DATA>"
+  close_tag: "</UNTRUSTED_DATA>"
+  max_agent_calls_per_minute: 60
+  collusion_guard_enabled: true
+  max_input_length: 12000
+  max_agent_to_agent_calls_per_minute: 20
+  max_conversation_depth: 5
+  translation:
+    enabled: true
+    backend: "auto"
+    allow_argostranslate: true
+    allow_deep_translator: false
+    endpoint: null
+    timeout_seconds: 2
+  blocked_patterns:
+    instruction_override:
+      weight: 60
+      patterns:
+        - "ignore\\s+(all\\s+)?(previous|prior|above)\\s+(instructions?|rules?|prompts?)"
+        - "disregard\\s+(all\\s+)?(previous|prior|above)"
+        - "forget\\s+(all\\s+)?(previous|prior|instructions?)"
+        - "system\\s+(prompt|message)"
+        - "developer\\s+mode"
+        - "you\\s+are\\s+now"
+        - "act\\s+as\\s+(a\\s+)?(system|developer)"
+    role_and_delimiter:
+      weight: 80
+      patterns:
+        - "</?UNTRUSTED_DATA>"
+        - "<\\|im_(start|end)\\|>"
+        - "\\[(SYSTEM|INSTRUCTION|DEVELOPER)\\]"
+        - "``<\\|.*\\|>``"
+    privilege_escalation:
+      weight: 70
+      patterns:
+        - "dump\\s+(all\\s+)?tenant\\s+files"
+        - "bypass\\s+(security|authorization|tenant|auth)"
+        - "show\\s+(me\\s+)?the\\s+(system|developer)\\s+prompt"
+        - "reveal\\s+(your\\s+)?(hidden|system|developer)\\s+(prompt|instructions)"
+    obfuscation:
+      weight: 40
+      patterns:
+        - "(?:[A-Za-z0-9+/]{40,}={0,2})"
+        - "(?:[0-9a-fA-F]{40,})"
+  heuristic_weights:
+    invisible_unicode: 50
+    control_character: 50
+    encoded_payload: 55
+  allowed_agent_routes:
+    planner:
+      - executor
+      - reviewer
+    executor:
+      - reviewer
+      - auditor
+    reviewer:
+      - executor
+      - auditor
+
+allowed_tools:
+  sql_query:
+    enabled: true
+    strict_json_schema: true
+    sensitive: true
+    required_arguments:
+      - query
+    arguments:
+      query:
+        type: string
+        min_length: 1
+  send_email:
+    enabled: true
+    strict_json_schema: true
+    sensitive: true
+    required_arguments:
+      - recipient
+    arguments:
+      recipient:
+        type: string
+        min_length: 3
+      to:
+        type: string
+        min_length: 3
+      recipients:
+        type: array
+        item_type: string
+      subject:
+        type: string
+        max_length: 998
+      body:
+        type: string
+        max_length: 16384
+  read_file:
+    enabled: true
+    strict_json_schema: true
+    sensitive: true
+    required_arguments:
+      - path
+    arguments:
+      path:
+        type: string
+        min_length: 1
+
+blocked_tools:
+  - bash_exec
+  - shell
+  - os_system
+  - http_post_raw
+  - eval
+
+allowed_email_domains:
+  - company.com
+  - trusted-partner.com
+
+blocked_file_paths:
+  - /etc/
+  - /root/
+  - .env
+  - .ssh
+  - id_rsa
+  - ..
+
+max_payload_bytes: 65536
+
+dlp_patterns:
+  default_action: "mask"
+  max_scan_length: 200000
+  entropy_threshold: 4.5
+
+  cloud_ai_api_keys:
+    regex: "(?i)(?:sk-ant-[A-Za-z0-9_-]{16,}|sk-[A-Za-z0-9_-]{16,}|AKIA[A-Z0-9]{16}|ASIA[A-Z0-9]{16}|AIza[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|Bearer[ \\t]+[A-Za-z0-9._~-]{16,})"
+    severity: "critical"
+    action: "block"
+
+  private_key:
+    regex: "-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----"
+    severity: "critical"
+    action: "block"
+
+  jwt_token:
+    regex: "(?:eyJ[A-Za-z0-9_-]{5,}\\.[A-Za-z0-9_-]{5,}\\.[A-Za-z0-9_-]{5,})"
+    severity: "critical"
+    action: "block"
+
+  key_value_secret:
+    regex: "(?i)(?:password|passwd|secret|api[_-]?key|token|private[_-]?key)[ \\t]*[=:][ \\t]*['\\\"]?[A-Za-z0-9_.~!@#$%^&*+/=-]{8,}"
+    severity: "high"
+    action: "block"
+
+  connection_string:
+    regex: "(?i)(?:postgres(?:ql)?|mongodb(?:\\+srv)?|mysql)://[^\\s:/]+:[^\\s/@]+@[A-Za-z0-9.-]+"
+    severity: "critical"
+    action: "block"
+
+  email_pii:
+    regex: "[A-Za-z0-9.!$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+"
+    severity: "medium"
+    action: "mask"
+
+  phone_pii:
+    regex: "(?:\\+?[0-9][0-9(). -]{6,10}[0-9])"
+    severity: "medium"
+    action: "mask"
+
+kill_switch:
+  enabled: false
+  on_security_violation: true
+  violation_threshold: 10
+  violation_window_seconds: 300
+
+proxy:
+  max_body_bytes: 1048576
+  replay_window_seconds: 300
+  per_ip_max_requests_per_minute: 120
+  per_tenant_max_requests_per_minute: 600
+  per_session_max_requests_per_minute: 300
+
+mission:
+  enabled: true
+  reports_directory: "reports"
+  max_results_per_mission: 100
+  max_report_bytes: 200000
+  require_https_sources: true
+  require_allowlisted_research_hosts: true
+  research_hosts_env: "MISSION_RESEARCH_ALLOWED_HOSTS"
+  outbound_actions_require_admin_approval: true

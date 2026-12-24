@@ -1,0 +1,9 @@
+{
+  "appId": "com.enterprise.zerotrust.ai",
+  "appName": "Enterprise AI OS",
+  "webDir": "www",
+  "server": {
+    "cleartext": true,
+    "allowNavigation": []
+  }
+}

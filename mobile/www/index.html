@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Enterprise AI OS</title>
+  <style>
+    :root { color-scheme: dark; --bg:#09111c; --panel:#111c28; --line:#26384a; --text:#eef6ff; --muted:#9ab0c4; --cyan:#61d2e6; --green:#58d69a; --red:#ff8089; --yellow:#ecc66b; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-width:280px; background:linear-gradient(160deg,#10243a 0,#09111c 45%,#070b11 100%); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+    header { position:sticky; top:0; z-index:3; padding:max(12px,env(safe-area-inset-top)) 14px 10px; border-bottom:1px solid var(--line); background:#0b1521f2; backdrop-filter:blur(10px); }
+    h1 { margin:0 0 10px; font-size:18px; }
+    main { padding:12px 12px 40px; }
+    .grid { display:grid; gap:10px; }
+    .card { border:1px solid var(--line); border-radius:12px; background:linear-gradient(145deg,var(--panel),#0b131e); padding:12px; }
+    label { display:grid; gap:6px; color:var(--muted); font-size:12px; }
+    input,select,textarea,button { width:100%; min-height:42px; border:1px solid #334860; border-radius:9px; color:var(--text); background:#0b1622; font:inherit; }
+    input,select,textarea { padding:9px 10px; }
+    textarea { min-height:82px; resize:vertical; }
+    button { cursor:pointer; padding:9px 11px; background:#182a3d; }
+    button.primary { border-color:#278fa4; color:#061016; background:var(--cyan); font-weight:800; }
+    button.danger { border-color:#76333d; color:#ffdadd; background:#401c25; }
+    .row { display:grid; grid-template-columns:1fr auto; gap:8px; }
+    .status { min-height:18px; color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
+    .status.error { color:var(--red); }
+    .badge { display:inline-flex; align-items:center; min-height:26px; padding:4px 8px; border:1px solid var(--line); border-radius:99px; color:var(--muted); }
+    .badge.ok { border-color:#2b7258; color:var(--green); }
+    .badge.bad { border-color:#7f4149; color:var(--red); }
+    .tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:10px 0; }
+    .tabs button { min-height:38px; padding:6px 4px; font-size:12px; }
+    .tabs button.active { border-color:#398b9d; background:#17384a; color:#dffaff; }
+    .panel { display:none; }
+    .panel.active { display:grid; gap:10px; }
+    .table { width:100%; border-collapse:collapse; }
+    .table th,.table td { border-bottom:1px solid #203143; padding:9px 6px; text-align:left; vertical-align:top; font-size:12px; overflow-wrap:anywhere; }
+    .table-wrap { overflow-x:auto; }
+    .links { display:flex; flex-wrap:wrap; gap:8px; }
+    .links a, .links button { width:auto; min-height:36px; text-decoration:none; color:var(--text); }
+    .pre { white-space:pre-wrap; overflow-wrap:anywhere; border-radius:8px; background:#080e15; padding:9px; font-size:12px; max-height:260px; overflow:auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Enterprise AI OS</h1>
+    <div class="row">
+      <label>Gateway server
+        <input id="serverUrl" inputmode="url" autocomplete="off" value="http://192.168.1.10:8000" placeholder="http://192.168.1.x:8000">
+      </label>
+      <button id="healthButton" type="button">Check</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <span id="healthBadge" class="badge">Offline</span>
+      <button id="googleSignIn" type="button">Google Sign-In</button>
+    </div>
+  </header>
+
+  <main>
+    <label style="margin-bottom:8px">Memory-only JWT
+      <input id="jwtInput" type="password" autocomplete="off" placeholder="Paste a verified bearer token">
+    </label>
+    <nav class="tabs" aria-label="Mobile sections">
+      <button class="active" type="button" data-panel="missionsPanel">Mission</button>
+      <button type="button" data-panel="voicePanel">Voice</button>
+      <button type="button" data-panel="runsPanel">Approvals</button>
+      <button type="button" data-panel="agentsPanel">Agents</button>
+    </nav>
+
+    <section class="panel active grid" id="missionsPanel">
+      <article class="card grid">
+        <label>Company type
+          <select id="industry">
+            <option value="real_estate">Real Estate</option>
+            <option value="recruiting">Recruiting</option>
+            <option value="ecommerce">E-commerce</option>
+            <option value="marketing">Marketing</option>
+            <option value="sales_b2b">B2B Sales</option>
+            <option value="custom">Custom</option>
+          </select>
+        </label>
+        <label>Location<input id="location" maxlength="200" placeholder="City or region"></label>
+        <label>Mission goal<textarea id="goal" maxlength="4000" placeholder="Find public supply and buyer demand"></textarea></label>
+        <label>Max results<input id="maxResults" type="number" min="1" max="100" value="20"></label>
+        <button id="launchMission" class="primary" type="button">Launch Mission</button>
+        <div id="missionStatus" class="status" role="status"></div>
+      </article>
+      <article class="card">
+        <h3>Supply</h3>
+        <div class="table-wrap"><table class="table"><thead><tr><th>Offer</th><th>Price</th><th>Location</th><th>Source</th></tr></thead><tbody id="supplyRows"></tbody></table></div>
+      </article>
+      <article class="card">
+        <h3>Leads</h3>
+        <div class="table-wrap"><table class="table"><thead><tr><th>Lead</th><th>Status</th><th>Contact</th><th>Summary</th></tr></thead><tbody id="leadRows"></tbody></table></div>
+      </article>
+      <article class="card"><h3>Reports</h3><div id="reportLinks" class="links"></div></article>
+    </section>
+
+    <section class="panel grid" id="voicePanel">
+      <article class="card grid">
+        <label>Voice / text command<textarea id="voiceCommand" maxlength="12000" placeholder="Speak or type a verified text command"></textarea></label>
+        <button id="sendVoice" class="primary" type="button">Send through Firewall</button>
+        <pre id="voiceReply" class="pre">No command sent.</pre>
+      </article>
+    </section>
+
+    <section class="panel grid" id="runsPanel">
+      <button id="refreshRuns" type="button">Refresh workflow runs</button>
+      <article class="card table-wrap"><table class="table"><thead><tr><th>Run</th><th>Status</th><th>Summary</th><th>Decision</th></tr></thead><tbody id="runRows"></tbody></table></article>
+    </section>
+
+    <section class="panel grid" id="agentsPanel">
+      <button id="refreshAgents" type="button">Refresh 60-agent fleet</button>
+      <article class="card table-wrap"><table class="table"><thead><tr><th>Agent</th><th>Department</th><th>Risk</th><th>Status</th></tr></thead><tbody id="agentRows"></tbody></table></article>
+      <a id="fullDashboard" href="#" target="_blank" rel="noopener noreferrer">Open full dashboard</a>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+    let bearerToken = "";
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, text) => {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = String(text);
+      return node;
+    };
+    function serverUrl() {
+      const value = $("serverUrl").value.trim().replace(/\/+$/, "");
+      let parsed;
+      try { parsed = new URL(value); } catch (_) { throw new Error("Enter a valid gateway URL"); }
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") throw new Error("Gateway URL must use HTTP or HTTPS");
+      if (parsed.protocol === "http:" && !["127.0.0.1", "localhost"].includes(parsed.hostname) && !parsed.hostname.match(/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/)) {
+        throw new Error("Local LAN HTTP gateway is required");
+      }
+      return parsed.origin;
+    }
+    function nonce() {
+      const bytes = new Uint8Array(18);
+      crypto.getRandomValues(bytes);
+      return Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("");
+    }
+    async function api(path, options = {}) {
+      bearerToken = $("jwtInput").value.trim();
+      if (!bearerToken) throw new Error("Paste a verified JWT first");
+      const method = options.method || "GET";
+      const headers = {
+        "Authorization": `Bearer ${bearerToken}`,
+        "X-Request-Nonce": nonce(),
+        "X-Request-Timestamp": String(Math.floor(Date.now() / 1000))
+      };
+      if (options.body !== undefined) headers["Content-Type"] = "application/json";
+      const response = await fetch(`${serverUrl()}${path}`, {
+        method,
+        headers,
+        body: options.body === undefined ? undefined : JSON.stringify(options.body),
+        cache:"no-store"
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error?.code || `HTTP_${response.status}`);
+      return data;
+    }
+    function setStatus(id, message, error=false) {
+      const node = $(id);
+      node.textContent = message;
+      node.className = `status${error ? " error" : ""}`;
+    }
+    async function checkHealth() {
+      try {
+        const response = await fetch(`${serverUrl()}/health`, {cache:"no-store"});
+        const data = await response.json().catch(() => ({}));
+        const badge = $("healthBadge");
+        badge.textContent = response.ok ? "Healthy" : "Halted";
+        badge.className = `badge ${response.ok ? "ok" : "bad"}`;
+      } catch (error) {
+        const badge = $("healthBadge");
+        badge.textContent = "Offline";
+        badge.className = "badge bad";
+        setStatus("missionStatus", error.message, true);
+      }
+    }
+    async function launchMission() {
+      try {
+        const result = await api("/mission/run", {method:"POST", body:{
+          industry:$("industry").value,
+          location:$("location").value,
+          mission_goal:$("goal").value,
+          max_results:Number($("maxResults").value),
+          mode:"sandbox"
+        }});
+        setStatus("missionStatus", `${result.status}: ${result.summary}`);
+        renderMission(result);
+      } catch (error) { setStatus("missionStatus", error.message, true); }
+    }
+    function renderMission(result) {
+      const supply = $("supplyRows"); supply.replaceChildren();
+      (result.supply || []).forEach((item) => {
+        const row = el("tr");
+        row.append(el("td",item.title),el("td",item.price || "Not listed"),el("td",item.location),el("td"));
+        const link=el("a","Source"); link.href=item.source_url; link.target="_blank"; link.rel="noopener noreferrer";
+        row.lastElementChild.append(link); supply.append(row);
+      });
+      const leads = $("leadRows"); leads.replaceChildren();
+      (result.leads || []).forEach((lead,index) => {
+        const row = el("tr");
+        row.append(el("td",lead.name_or_org),el("td",result.lead_scores[index] || "COLD"),el("td",[lead.phone,lead.email].filter(Boolean).join(" / ") || "Not listed"),el("td",lead.request_summary));
+        leads.append(row);
+      });
+      const links=$("reportLinks"); links.replaceChildren();
+      [["CSV",result.csv_report],["Markdown",result.markdown_report]].forEach(([label,filename]) => {
+        if (!filename) return;
+        const link=el("a",`Download ${label}`);
+        link.href=`${serverUrl()}/mission/reports/${encodeURIComponent(filename)}`;
+        link.rel="noopener noreferrer";
+        links.append(link);
+      });
+    }
+    async function sendVoice() {
+      try {
+        const result=await api("/io/voice/command",{method:"POST",body:{transcript:$("voiceCommand").value}});
+        $("voiceReply").textContent=JSON.stringify(result,null,2);
+      } catch (error) { $("voiceReply").textContent=error.message; }
+    }
+    async function refreshRuns() {
+      try {
+        const data=await api("/company/runs");
+        const rows=$("runRows"); rows.replaceChildren();
+        (data.runs || []).slice().reverse().forEach((run) => {
+          const row=el("tr");
+          row.append(el("td",run.run_id),el("td",run.status),el("td",run.final_summary),el("td"));
+          if(run.status==="paused_for_approval") {
+            const approve=el("button","Approve"); approve.onclick=()=>decideRun(run.run_id,"approve");
+            const reject=el("button","Reject"); reject.className="danger"; reject.onclick=()=>decideRun(run.run_id,"reject");
+            row.lastElementChild.append(approve,el("br"),reject);
+          }
+          rows.append(row);
+        });
+      } catch (error) { setStatus("missionStatus",error.message,true); }
+    }
+    async function decideRun(runId,decision) {
+      try {
+        await api(`/company/runs/${encodeURIComponent(runId)}/decision`,{method:"POST",body:{decision,approved_by:"mobile-admin"}});
+        await refreshRuns();
+      } catch (error) { setStatus("missionStatus",error.message,true); }
+    }
+    async function refreshAgents() {
+      try {
+        const data=await api("/agents");
+        const rows=$("agentRows"); rows.replaceChildren();
+        (data.agents || []).slice(0,60).forEach((agent) => {
+          const row=el("tr");
+          row.append(el("td",agent.name),el("td",agent.department),el("td",agent.risk_tier),el("td",agent.enabled?"Enabled":"Disabled"));
+          rows.append(row);
+        });
+      } catch (error) { setStatus("missionStatus",error.message,true); }
+    }
+    document.querySelectorAll("[data-panel]").forEach((button) => {
+      button.addEventListener("click",()=> {
+        document.querySelectorAll("[data-panel]").forEach((item)=>item.classList.toggle("active",item===button));
+        document.querySelectorAll(".panel").forEach((panel)=>panel.classList.toggle("active",panel.id===button.dataset.panel));
+      });
+    });
+    $("healthButton").addEventListener("click",checkHealth);
+    $("launchMission").addEventListener("click",launchMission);
+    $("sendVoice").addEventListener("click",sendVoice);
+    $("refreshRuns").addEventListener("click",refreshRuns);
+    $("refreshAgents").addEventListener("click",refreshAgents);
+    $("googleSignIn").addEventListener("click",()=>window.open(`${serverUrl()}/auth/google/login`,"_blank","noopener,noreferrer"));
+    $("serverUrl").addEventListener("change",()=>{
+      $("fullDashboard").href=`${serverUrl()}/dashboard`;
+      checkHealth();
+    });
+    $("fullDashboard").href=`${serverUrl()}/dashboard`;
+  </script>
+</body>
+</html>

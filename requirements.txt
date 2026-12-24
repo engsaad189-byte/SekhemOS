@@ -1,0 +1,10 @@
+fastapi==0.115.12
+uvicorn==0.34.2
+pydantic==2.11.4
+pyyaml==6.0.2
+sqlglot==26.16.2
+pytest==8.3.5
+argon2-cffi==23.1.0
+cryptography==44.0.3
+PyJWT==2.10.1
+httpx==0.28.1

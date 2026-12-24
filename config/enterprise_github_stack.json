@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "projects": [
+    {"id": "litellm", "pillar": "free_llm", "repository": "BerriAI/litellm", "probe": {"kind": "port", "host": "127.0.0.1", "port": 4000}},
+    {"id": "one_api", "pillar": "free_llm", "repository": "songquanpeng/one-api", "probe": {"kind": "port", "host": "127.0.0.1", "port": 3000}},
+    {"id": "ollama", "pillar": "free_llm", "repository": "ollama/ollama", "probe": {"kind": "port", "host": "127.0.0.1", "port": 11434}},
+    {"id": "llama_cpp", "pillar": "free_llm", "repository": "ggerganov/llama.cpp", "probe": {"kind": "port", "host": "127.0.0.1", "port": 8080}},
+    {"id": "localai", "pillar": "free_llm", "repository": "mudler/LocalAI", "probe": {"kind": "port", "host": "127.0.0.1", "port": 8081}},
+    {"id": "free_llm_api_resources", "pillar": "free_llm", "repository": "cheahjs/free-llm-api-resources", "probe": {"kind": "repo", "path": "external/free-llm-api-resources"}},
+    {"id": "llm_guard", "pillar": "security", "repository": "protectai/llm-guard", "probe": {"kind": "python", "module": "llm_guard"}},
+    {"id": "nemo_guardrails", "pillar": "security", "repository": "NVIDIA/NeMo-Guardrails", "probe": {"kind": "python", "module": "nemoguardrails"}},
+    {"id": "garak", "pillar": "security", "repository": "NVIDIA/garak", "probe": {"kind": "cli", "command": "garak"}},
+    {"id": "promptfoo", "pillar": "security", "repository": "promptfoo/promptfoo", "probe": {"kind": "cli", "command": "promptfoo"}},
+    {"id": "presidio", "pillar": "security", "repository": "microsoft/presidio", "probe": {"kind": "python", "module": "presidio_analyzer"}},
+    {"id": "gitleaks", "pillar": "security", "repository": "gitleaks/gitleaks", "probe": {"kind": "cli", "command": "gitleaks"}},
+    {"id": "omniparser", "pillar": "windows_automation", "repository": "microsoft/OmniParser", "probe": {"kind": "repo", "path": "external/OmniParser"}},
+    {"id": "open_interpreter", "pillar": "windows_automation", "repository": "OpenInterpreter/open-interpreter", "probe": {"kind": "cli", "command": "interpreter"}},
+    {"id": "cua", "pillar": "windows_automation", "repository": "trycua/cua", "probe": {"kind": "python", "module": "cua"}},
+    {"id": "ui_tars_desktop", "pillar": "windows_automation", "repository": "bytedance/UI-TARS-desktop", "probe": {"kind": "repo", "path": "external/UI-TARS-desktop"}},
+    {"id": "browser_use", "pillar": "windows_automation", "repository": "browser-use/browser-use", "probe": {"kind": "python", "module": "browser_use"}},
+    {"id": "openhands", "pillar": "windows_automation", "repository": "All-Hands-AI/OpenHands", "probe": {"kind": "port", "host": "127.0.0.1", "port": 3001}}
+  ]
+}

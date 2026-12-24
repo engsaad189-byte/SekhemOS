@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "providers": [
+    {"id": "groq", "kind": "openai", "base_url_env": "GROQ_BASE_URL", "default_base_url": "https://api.groq.com/openai/v1", "api_key_env": "GROQ_API_KEY", "model_env": "GROQ_MODEL", "default_model": "llama-3.1-8b-instant"},
+    {"id": "gemini", "kind": "openai", "base_url_env": "GEMINI_OPENAI_BASE_URL", "default_base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "api_key_env": "GEMINI_API_KEY", "model_env": "GEMINI_MODEL", "default_model": "gemini-2.0-flash"},
+    {"id": "openrouter_free", "kind": "openai", "base_url_env": "OPENROUTER_BASE_URL", "default_base_url": "https://openrouter.ai/api/v1", "api_key_env": "OPENROUTER_API_KEY", "model_env": "OPENROUTER_FREE_MODEL", "default_model": "meta-llama/llama-3.3-70b-instruct:free"},
+    {"id": "cerebras", "kind": "openai", "base_url_env": "CEREBRAS_BASE_URL", "default_base_url": "https://api.cerebras.ai/v1", "api_key_env": "CEREBRAS_API_KEY", "model_env": "CEREBRAS_MODEL", "default_model": "llama-3.3-70b"},
+    {"id": "mistral", "kind": "openai", "base_url_env": "MISTRAL_BASE_URL", "default_base_url": "https://api.mistral.ai/v1", "api_key_env": "MISTRAL_API_KEY", "model_env": "MISTRAL_MODEL", "default_model": "mistral-small-latest"},
+    {"id": "ollama", "kind": "ollama", "base_url_env": "OLLAMA_BASE_URL", "default_base_url": "http://127.0.0.1:11434", "api_key_env": null, "model_env": "OLLAMA_MODEL", "default_model": "llama3.2"}
+  ],
+  "cooldown_seconds": 60,
+  "timeout_seconds": 20,
+  "max_response_bytes": 1048576
+}
