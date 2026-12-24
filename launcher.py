@@ -49,7 +49,7 @@ def main() -> int:
         print("The local gateway did not become ready.", file=sys.stderr)
         return 1
     url = f"http://{HOST}:{PORT}/dashboard"
-    print(f"AI Security Firewall is available at {url}")
+    print(f"SekhemOS is available at {url}")
     webbrowser.open(url, new=2)
     try:
         worker.join()

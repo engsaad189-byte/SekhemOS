@@ -1,6 +1,6 @@
 {
   "appId": "com.enterprise.zerotrust.ai",
-  "appName": "Enterprise AI OS",
+  "appName": "SekhemOS",
   "webDir": "www",
   "server": {
     "cleartext": true,

@@ -296,6 +296,22 @@ def test_phase11_artifacts_exist_parse_and_have_no_external_secret_values(relati
         yaml.safe_load(text)
 
 
+def test_mobile_client_branding_and_memory_only_dom_safe_rendering() -> None:
+    html = (ROOT / "mobile/www/index.html").read_text(encoding="utf-8")
+    capacitor = json.loads((ROOT / "mobile/capacitor.config.json").read_text(encoding="utf-8"))
+    strings = (ROOT / "mobile/android/app/src/main/res/values/strings.xml").read_text(encoding="utf-8")
+
+    assert "<title>SekhemOS</title>" in html
+    assert capacitor["appName"] == "SekhemOS"
+    assert '<string name="app_name">SekhemOS</string>' in strings
+    assert "innerHTML" not in html
+    assert "localStorage" not in html
+    assert "sessionStorage" not in html
+    assert not re.search(r"<script[^>]+src=[\"']https?://", html, re.IGNORECASE)
+    for endpoint in ("/health", "/mission/run", "/io/voice/command", "/company/runs", "/agents"):
+        assert endpoint in html
+
+
 def test_compose_contains_isolated_stack_and_required_services() -> None:
     compose = yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
     assert "enterprise_net" in compose["networks"]

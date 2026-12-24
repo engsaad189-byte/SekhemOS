@@ -21,10 +21,10 @@ fi
 
 .venv/bin/python -m PyInstaller --clean --noconfirm build_exe.spec
 
-if [[ -f "dist/AIEnterpriseFirewall" ]]; then
-  mv -f "dist/AIEnterpriseFirewall" "dist/AgentSecurityFirewall"
-elif [[ -f "dist/AIEnterpriseFirewall/AIEnterpriseFirewall" ]]; then
-  cp "dist/AIEnterpriseFirewall/AIEnterpriseFirewall" "dist/AgentSecurityFirewall"
+if [[ -f "dist/SekhemOS" ]]; then
+  mv -f "dist/SekhemOS" "dist/AgentSecurityFirewall"
+elif [[ -f "dist/SekhemOS/SekhemOS" ]]; then
+  cp "dist/SekhemOS/SekhemOS" "dist/AgentSecurityFirewall"
 else
   echo "Linux build output was not found." >&2
   exit 1

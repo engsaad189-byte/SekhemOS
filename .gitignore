@@ -18,6 +18,9 @@ __pycache__/
 htmlcov/
 .venv/
 venv/
+node_modules/
+.gradle/
+local.properties
 build/
 dist/
 reports/

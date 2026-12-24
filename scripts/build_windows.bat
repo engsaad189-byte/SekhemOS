@@ -21,13 +21,13 @@ python -m pip install pyinstaller
 pyinstaller --clean --noconfirm build_exe.spec
 if errorlevel 1 exit /b %errorlevel%
 
-if exist "dist\AIEnterpriseFirewall.exe" (
+if exist "dist\SekhemOS.exe" (
   echo Built dist\AgentSecurityFirewall.exe
-  copy /y "dist\AIEnterpriseFirewall.exe" "dist\AgentSecurityFirewall.exe" >nul
-) else if exist "dist\AIEnterpriseFirewall\AIEnterpriseFirewall.exe" (
-  echo Built dist\AIEnterpriseFirewall\AIEnterpriseFirewall.exe
+  copy /y "dist\SekhemOS.exe" "dist\AgentSecurityFirewall.exe" >nul
+) else if exist "dist\SekhemOS\SekhemOS.exe" (
+  echo Built dist\SekhemOS\SekhemOS.exe
   mkdir dist 2>nul
-  copy /y "dist\AIEnterpriseFirewall\AIEnterpriseFirewall.exe" "dist\AgentSecurityFirewall.exe" >nul
+  copy /y "dist\SekhemOS\SekhemOS.exe" "dist\AgentSecurityFirewall.exe" >nul
 ) else (
   echo Build output was not found.
   exit /b 1

@@ -1,4 +1,4 @@
-name: Build and Release Agent Security Firewall
+name: Build and Release SekhemOS
 
 on:
   push:
@@ -131,9 +131,9 @@ jobs:
         with:
           tag_name: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
           target_commitish: ${{ github.sha }}
-          name: Agent Security Firewall ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
+          name: SekhemOS ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
           body: |
-            Cross-platform builds for the Zero-Trust AI Enterprise OS.
+            Cross-platform builds for SekhemOS.
 
             - `AgentSecurityFirewall.exe` — Windows
             - `AgentSecurityFirewall` — Linux
