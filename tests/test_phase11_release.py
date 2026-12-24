@@ -296,7 +296,7 @@ def test_phase11_artifacts_exist_parse_and_have_no_external_secret_values(relati
         yaml.safe_load(text)
 
 
-def test_mobile_client_branding_and_memory_only_dom_safe_rendering() -> None:
+def test_mobile_client_direct_mode_is_opt_in_persistent_and_dom_safe() -> None:
     html = (ROOT / "mobile/www/index.html").read_text(encoding="utf-8")
     capacitor = json.loads((ROOT / "mobile/capacitor.config.json").read_text(encoding="utf-8"))
     strings = (ROOT / "mobile/android/app/src/main/res/values/strings.xml").read_text(encoding="utf-8")
@@ -304,10 +304,26 @@ def test_mobile_client_branding_and_memory_only_dom_safe_rendering() -> None:
     assert "<title>SekhemOS</title>" in html
     assert capacitor["appName"] == "SekhemOS"
     assert '<string name="app_name">SekhemOS</string>' in strings
+    assert "Eng. Saad Refaat" in html
+    assert "م. سعد رفعت" in html
+    assert capacitor["plugins"]["CapacitorHttp"]["enabled"] is True
+    assert 'let appMode = "direct";' in html
     assert "innerHTML" not in html
-    assert "localStorage" not in html
     assert "sessionStorage" not in html
     assert not re.search(r"<script[^>]+src=[\"']https?://", html, re.IGNORECASE)
+    assert '<input id="saveDirectKey" type="checkbox">' in html
+    assert 'const remember = $("saveDirectKey").checked;' in html
+    assert re.search(
+        r"if\s*\(remember\)\s*\{[\s\S]*?writeDeviceSetting\(STORAGE_KEYS\.apiKey,\s*directApiKey\)",
+        html,
+    )
+    assert "writeDeviceSetting(STORAGE_KEYS.apiKey, bearerToken)" not in html
+    for endpoint in (
+        "https://api.groq.com/openai/v1/chat/completions",
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "https://openrouter.ai/api/v1/chat/completions",
+    ):
+        assert endpoint in html
     for endpoint in ("/health", "/mission/run", "/io/voice/command", "/company/runs", "/agents"):
         assert endpoint in html
 
