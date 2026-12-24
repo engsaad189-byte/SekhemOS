@@ -2,7 +2,13 @@
 
 **Creator: Eng. Saad Refaat (م. سعد رفعت)**
 
-SekhemOS is a local-first AI enterprise gateway with a standalone Android client. It combines mission planning, provider-backed Direct Mobile Mode, an optional laptop Gateway, voice workflows, approval controls, and 60-agent enterprise operations behind a Layer 7 security architecture.
+## وصف الأداة
+
+**SekhemOS** منصة تشغيل ومساعدة ذكية للشركات، تجمع بين تطبيق Android مستقل يعمل مباشرةً مع مزوّدي الذكاء الاصطناعي، وبوابة اختيارية على الكمبيوتر للوصول إلى البحث المباشر وسير عمل الوكلاء والأدوات. تساعدك على تخطيط المهام، إعداد مسودات التواصل والتقارير، ومراجعة الموافقات، مع ضوابط لحماية البيانات وعزل العمليات. الوضع المباشر لا يحتاج كمبيوتر أو خادمًا محليًا، ولا يدّعي التحقق من معلومات أو عروض حية؛ استخدم البوابة الاختيارية عند الحاجة إلى البحث عبر الويب أو قدرات النظام الكاملة.
+
+## Tool Description
+
+**SekhemOS** is an AI-powered enterprise assistant platform with a standalone Android app and an optional computer-hosted Gateway. The mobile app can connect directly to Groq, Google Gemini, or OpenRouter to brainstorm, plan missions, draft outreach, and create structured reports without a laptop or local server. Gateway Mode optionally adds live web research, approval workflows, and the broader agent and tool stack. Security controls include memory-only credentials by default, explicit opt-in for saving a provider key on the device, and a zero-trust Gateway architecture. Direct Mode generates AI drafts; it does not browse the web or verify live listings.
 
 ## Fastest Start: Android APK
 
