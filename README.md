@@ -1,5 +1,4 @@
 <div align="center">
-  <img src="assets/sekhemos-logo.svg" alt="SekhemOS gold Egyptian-inspired AI emblem" width="420">
   <h1>SekhemOS</h1>
   <p><strong>Your AI-powered enterprise assistant, ready on your phone.</strong></p>
   <p>Created by <strong>Eng. Saad Refaat</strong></p>
