@@ -318,6 +318,10 @@ def test_mobile_client_direct_mode_is_opt_in_persistent_and_dom_safe() -> None:
         html,
     )
     assert "writeDeviceSetting(STORAGE_KEYS.apiKey, bearerToken)" not in html
+    assert "status === 503" in html
+    assert "attempt < 3" in html
+    assert "after retries. Wait a moment and try again" in html
+    assert "Check the key and its access in provider settings" in html
     for endpoint in (
         "https://api.groq.com/openai/v1/chat/completions",
         "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",

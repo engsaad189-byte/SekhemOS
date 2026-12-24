@@ -2,7 +2,7 @@
 
 ## Install
 
-1. Download the [Android APK](https://github.com/engsaad189-byte/SekhemOS/releases/download/v1.0.3/app-debug.apk).
+1. Download the [Android APK](https://github.com/engsaad189-byte/SekhemOS/releases/download/v1.0.4/app-debug.apk).
 2. Open it on your Android phone and approve the installation prompt.
 3. Launch SekhemOS and tap **Quick Start (Direct API Key)**.
 4. Choose Groq, Gemini, or OpenRouter and paste your API key.

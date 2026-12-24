@@ -13,7 +13,7 @@ Direct Mobile creates AI-generated drafts; it does not browse the web or verify 
 
 ## Install on Android
 
-1. [Download the SekhemOS APK](https://github.com/engsaad189-byte/SekhemOS/releases/download/v1.0.3/app-debug.apk).
+1. [Download the SekhemOS APK](https://github.com/engsaad189-byte/SekhemOS/releases/download/v1.0.4/app-debug.apk).
 2. Open the downloaded APK and approve Android's install prompt. If asked, allow your browser or file manager to install apps.
 3. Open SekhemOS and tap **Quick Start (Direct API Key)**.
 4. Choose a provider, paste your API key, then tap **Use Direct Mode**.
